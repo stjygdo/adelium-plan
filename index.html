@@ -887,7 +887,7 @@ P2.addEventListener('click',async e=>{const d=e.target.dataset;
  if(d.pdel){const[i,k]=d.pdel.split(':').map(Number);if(!confirm('이 사진을 지울까요?'))return;const ph=st.zones[i].photos.splice(k,1)[0];save();render();window.reqLoadPhotos();
   try{await window.photoStore.del(ph.id)}catch(err){}PH.delete(ph.id);window.cloudSchedule&&window.cloudSchedule();}
 });
-window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return;st=o;st.info=Object.assign({},DEF.info,o.info||{});save();render();}};
+window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return;st=o;st.info=Object.assign({},DEF.info,o.info||{});if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));if(!Array.isArray(st.notes))st.notes=[];st.zones.forEach(z=>{if(!Array.isArray(z.items))z.items=[];if(!Array.isArray(z.photos))z.photos=[]});save();render();}};
 render();
 })();
 </script>
@@ -925,9 +925,10 @@ async function load(){
     if(dirty){loaded=true;return save();}   // 불러오기 전에 이미 고쳤으면 고친 값을 저장
     if(snap.exists()){
       const d=snap.data();
-      if(d.req)window.reqState.set(d.req);
-      window.interiorState.set(d.interior);   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
-      window.mainState.set(d.main);
+      const safe=(f,n)=>{try{f()}catch(err){console.warn(n+' 불러오기 문제',err)}};
+      if(d.req)safe(()=>window.reqState.set(d.req),'요구사항');
+      safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
+      safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
       const st=window.mainState.get(),filled=st.fStart>0||st.flow.some(r=>!r.auto&&(Number(r.i)||Number(r.o)));
       if(!(d.main&&d.main.flow)&&filled){loaded=true;return save();}
