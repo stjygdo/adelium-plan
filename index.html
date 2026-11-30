@@ -159,7 +159,7 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 .rbtn:active{transform:translateY(1px)}
 .zone h2{display:flex;align-items:center;gap:6px}
 .zone h2 .cnt{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
-.ritem{display:grid;grid-template-columns:96px 1fr 2fr 30px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ritem{display:grid;grid-template-columns:26px 96px 1fr 2fr 30px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
 .ritem select{padding:8px 6px;font-weight:700;border-radius:999px;text-align:center}
 .ritem select.p-must{background:#ffe8e0;color:#d1491b;border-color:#ffc9b5}
 .ritem select.p-want{background:#fff3cf;color:#a46a00;border-color:#f3dca0}
@@ -168,7 +168,7 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 .ritem input{font-weight:600}
 .zmemo{margin-top:10px}
 .zmemo textarea{width:100%;min-height:44px;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;resize:vertical}
-@media (max-width:640px){.ritem{grid-template-columns:86px 1fr 28px}.ritem textarea{grid-column:1/-1;grid-row:2}.rbtn{margin:4px 6px 0 0}}
+@media (max-width:640px){.ritem{grid-template-columns:26px 86px 1fr 28px}.ritem textarea{grid-column:2/-1;grid-row:2}.rbtn{margin:4px 6px 0 0}}
 .zphotos{margin-top:12px}
 .zphotos .lbl{font-size:13px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -184,13 +184,13 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 #lightbox.on{display:flex}
 #lightbox img{max-width:100%;max-height:82vh;border-radius:10px}
 #lightbox div{color:#fff;font-size:14px}
-.qrow{display:grid;grid-template-columns:30px 1fr 1fr 30px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.qrow{display:grid;grid-template-columns:26px 30px 1fr 1fr 30px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line)}
 .qrow input[type=checkbox]{width:20px;height:20px;margin-top:10px}
 .qrow textarea{width:100%;min-height:40px;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;resize:vertical;line-height:1.45}
 .qrow textarea.q{font-weight:600}
 .qrow.done textarea.q{text-decoration:line-through;color:var(--muted)}
 .qrow textarea.a{background:#eef8f3;border-color:#bfe6d3}
-@media (max-width:640px){.qrow{grid-template-columns:28px 1fr 28px}.qrow textarea.a{grid-column:2/3;grid-row:2}}
+@media (max-width:640px){.qrow{grid-template-columns:26px 28px 1fr 28px}.qrow textarea.a{grid-column:3/4;grid-row:2}}
 .nadd{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:start;margin-bottom:10px}
 .nadd select{padding:9px 6px;font-weight:700;border-radius:999px}
 .nadd textarea{width:100%;min-height:44px;padding:10px;border-radius:10px;font:inherit;font-size:15px;resize:vertical}
@@ -253,6 +253,8 @@ table.wtab{min-width:760px}
  .zchips{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 6px;padding-bottom:2px}
  .reqleft .reqsum{display:none}.reqleft .rbtn{padding:6px 10px;font-size:12px}
 }
+.mv2{display:flex;flex-direction:column;gap:3px}.mv2 .mv{width:24px;height:19px;font-size:9px;margin:0}
+.zmv{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;margin-left:8px}.zmv .mv{width:22px;height:22px;margin:0 0 0 2px}
 #reqPrintView{display:none}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -863,8 +865,8 @@ function grow(t){t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight
 function render(){
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
  document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
- document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="cnt" data-zc="${i}"></span></h2>
-  ${z.items.map((r,j)=>`<div class="ritem"><select class="${pc(r.p)}" data-z="${i}" data-j="${j}" data-f="p">${PRI.map(([v])=>`<option ${v===r.p?'selected':''}>${v}</option>`).join('')}</select>
+ document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><span class="cnt" data-zc="${i}"></span></h2>
+  ${z.items.map((r,j)=>`<div class="ritem"><span class="mv2"><button class="mv" type="button" data-imv="${i}:${j}" data-dir="-1" title="위로" ${j===0?'disabled':''}>▲</button><button class="mv" type="button" data-imv="${i}:${j}" data-dir="1" title="아래로" ${j===z.items.length-1?'disabled':''}>▼</button></span><select class="${pc(r.p)}" data-z="${i}" data-j="${j}" data-f="p">${PRI.map(([v])=>`<option ${v===r.p?'selected':''}>${v}</option>`).join('')}</select>
    <input type="text" data-z="${i}" data-j="${j}" data-f="t" value="${esc(r.t)}" placeholder="항목 (예: 조명)">
    <textarea data-z="${i}" data-j="${j}" data-f="d" placeholder="요구사항을 자세히 (위치·제품·치수 등)">${esc(r.d)}</textarea>
    <button class="del" type="button" data-rdel="${i}:${j}" title="삭제">×</button></div>`).join('')}
@@ -874,7 +876,7 @@ function render(){
    <label class="padd"><b>＋</b>사진 넣기<input type="file" accept="image/*" multiple data-pup="${i}" hidden></label></div></div>
   <div class="zmemo"><textarea data-zm="${i}" placeholder="이 구역 메모 (참고 사진 링크, 치수 등)">${esc(z.memo)}</textarea></div></section>`).join('');
  renderNotes();
- document.getElementById('reqQs').innerHTML=st.qs.map((r,k)=>`<div class="qrow ${r.done?'done':''}"><input type="checkbox" data-qd="${k}" ${r.done?'checked':''} title="답변 받음">
+ document.getElementById('reqQs').innerHTML=st.qs.map((r,k)=>`<div class="qrow ${r.done?'done':''}"><span class="mv2"><button class="mv" type="button" data-qmv="${k}" data-dir="-1" title="위로" ${k===0?'disabled':''}>▲</button><button class="mv" type="button" data-qmv="${k}" data-dir="1" title="아래로" ${k===st.qs.length-1?'disabled':''}>▼</button></span><input type="checkbox" data-qd="${k}" ${r.done?'checked':''} title="답변 받음">
   <textarea class="q" data-qq="${k}" placeholder="물어볼 질문">${esc(r.q)}</textarea>
   <textarea class="a" data-qa="${k}" placeholder="업체 답변">${esc(r.a)}</textarea>
   <button class="del" type="button" data-qdel="${k}" title="삭제">×</button></div>`).join('');
@@ -940,6 +942,9 @@ P2.addEventListener('input',e=>{const el=e.target,d=el.dataset;
 P2.addEventListener('keydown',e=>{if(e.target.id==='nText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();addNote()}});
 P2.addEventListener('change',e=>{if(e.target.id==='nType')return;if(e.target.tagName==='SELECT'||e.target.dataset.qd!=null||e.target.dataset.nd!=null)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 P2.addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.imv){const[i,j]=d.imv.split(':').map(Number),k=j+(+d.dir),a=st.zones[i].items;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-imv="${i}:${k}"][data-dir="${d.dir}"]`)?.focus();return;}
+ if(d.zmv!=null){const i=+d.zmv,k=i+(+d.dir),a=st.zones;if(k<0||k>=a.length)return;[a[i],a[k]]=[a[k],a[i]];save();render();show('rz'+k);P2.querySelector(`[data-zmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
+ if(d.qmv!=null){const j=+d.qmv,k=j+(+d.dir),a=st.qs;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-qmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.radd!=null){st.zones[+d.radd].items.push(it('필수',''));save();render();const ins=P2.querySelectorAll(`#rz${d.radd} [data-f="t"]`);ins[ins.length-1]?.focus();}
  else if(d.rdel){const[i,j]=d.rdel.split(':').map(Number),r=st.zones[i].items[j];
   if((r.t||r.d)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
