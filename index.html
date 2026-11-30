@@ -204,6 +204,15 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 .nrow.done textarea{text-decoration:line-through;color:var(--muted)}
 .nrow .ok{width:18px;height:18px;margin-top:4px}
 @media (max-width:640px){.nadd{grid-template-columns:1fr auto}.nadd select{grid-column:1/-1;width:120px}.nrow .dt{display:none}}
+.mrow{display:grid;grid-template-columns:150px 110px 1fr 1fr 70px 28px;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;margin-bottom:6px;border:1px solid var(--line);background:#fffdf8}
+.mrow input[type=time]{width:100%;padding:7px 8px;border-radius:8px;font:inherit;font-size:14px;background:var(--hl);border:1px solid #f3dca0}
+.mrow .dd{font-size:12px;font-weight:700;text-align:center;border-radius:999px;padding:3px 0}
+.mrow.next{border-color:#ffb36b;background:#fff4e8;box-shadow:0 4px 12px rgba(255,127,80,.15)}
+.mrow.next .dd{background:var(--accent);color:#fff}
+.mrow.past{opacity:.5}.mrow.past .dd{background:#eee;color:#888}
+.mrow.fut .dd{background:var(--sky);color:#3f67a3}
+.mrow.nodate .dd{background:#f3efe9;color:var(--muted)}
+@media (max-width:640px){.mrow{grid-template-columns:1fr 1fr 28px}.mrow .mn,.mrow .mm{grid-column:1/-1}.mrow .dd{grid-column:1/3}}
 #reqPrintView{display:none}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -345,16 +354,23 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 <p>노란 칸을 바꾸면 자동 계산·저장됩니다 · 공사별 합계는 자금 계획의 인테리어 칸에 자동 반영됩니다</p>
 </header>
 <nav>
-<a href="#i-work">공사별 예산</a><a href="#i-appl">가전·가구 목록</a><a href="#i-todo">일정·할 일</a>
+<a href="#i-meet">업체 일정</a><a href="#i-work">공사별 예산</a><a href="#i-appl">가전·가구 목록</a><a href="#i-todo">일정·할 일</a>
 </nav>
 <main>
 
 <div class="kpis">
 <div class="kpi main"><div class="l">인테리어 합계</div><div class="v" id="k_int">-</div><div class="s" id="k_int_s">-</div></div>
 <div class="kpi main"><div class="l">가전 합계</div><div class="v" id="k_appl">-</div><div class="s" id="k_appl_s">-</div></div>
-<div class="kpi"><div class="l">인테리어 업체</div><div class="v" id="k_best">-</div><div class="s">선정 완료</div></div>
+<div class="kpi"><div class="l">인테리어 업체</div><div class="v" id="k_best">-</div><div class="s" id="k_next">선정 완료</div></div>
 <div class="kpi"><div class="l">할 일 진행</div><div class="v" id="k_todo">-</div><div class="s">완료 / 전체</div></div>
 </div>
+
+<section id="i-meet">
+<h2>📅 <span id="meetTitle">업체</span> 일정</h2>
+<p class="small" style="margin-top:-6px">미팅·실측·공사 일정을 적어 두면 날짜순으로 정리됩니다. 지난 일정은 흐리게, 가장 가까운 일정은 강조해서 보여 줍니다.</p>
+<div id="meetList"></div>
+<button class="add" type="button" id="meetAdd">+ 일정 추가</button>
+</section>
 
 <section>
 <h2>예산</h2>
@@ -659,12 +675,28 @@ let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 st=Object.assign(structuredClone(DEF),st||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
+if(!Array.isArray(st.meet))st.meet=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dday=d=>{const a=new Date(d+'T00:00'),b=new Date(today()+'T00:00'),n=Math.round((a-b)/864e5);return n===0?'오늘':n>0?`D-${n}`:`${-n}일 전`};
+const md=d=>{const x=new Date(d+'T00:00');return `${x.getMonth()+1}/${x.getDate()}(${'일월화수목금토'[x.getDay()]})`};
+function meetSort(){st.meet.sort((a,b)=>(a.d||'9999')+(a.t||'99')<(b.d||'9999')+(b.t||'99')?-1:1)}
+function renderMeet(){
+ const t=today(),next=st.meet.find(m=>m.d&&m.d>=t);
+ $('#meetTitle').textContent=st.vName||'업체';
+ $('#meetList').innerHTML=st.meet.map((m,i)=>{const cls=!m.d?'nodate':m.d<t?'past':m===next?'next':'fut';
+  return `<div class="mrow ${cls}"><input type="date" data-mi="${i}" data-mf="d" value="${m.d||''}"><input type="time" data-mi="${i}" data-mf="t" value="${m.t||''}">
+  <input type="text" class="mn" data-mi="${i}" data-mf="n" value="${String(m.n||'').replace(/"/g,'&quot;')}" placeholder="내용 (예: 1차 미팅·실측)">
+  <input type="text" class="mm" data-mi="${i}" data-mf="m" value="${String(m.m||'').replace(/"/g,'&quot;')}" placeholder="장소·준비물·메모">
+  <span class="dd">${m.d?dday(m.d):'날짜 미정'}</span><button class="del" type="button" data-mdel="${i}" title="삭제">×</button></div>`}).join('')||'<p class="small">아직 일정이 없습니다. + 일정 추가를 눌러 첫 미팅을 적어 보세요.</p>';
+ const ks=document.getElementById('k_next');if(ks)ks.textContent=next?`다음 일정: ${md(next.d)}${next.t?' '+next.t:''} ${next.n||''} (${dday(next.d)})`:'선정 완료';
+}
 const del=(t,i)=>`<td><button class="del" title="삭제" data-del="${t}" data-i="${i}">×</button></td>`;
 const txt=(t,i,k,ph='')=>`<input type="text" data-t="${t}" data-i="${i}" data-f="${k}" value="${esc(st[t][i][k])}" placeholder="${ph}">`;
 const mon=(t,i,k)=>`<input type="text" inputmode="numeric" class="m" data-t="${t}" data-i="${i}" data-f="${k}" data-money="1" value="${st[t][i][k]===''?'':won(num(st[t][i][k]))}" placeholder="0">`;
 const chk=(t,i)=>`<td><input type="checkbox" class="chk" data-t="${t}" data-i="${i}" data-f="d" ${st[t][i].d?'checked':''}></td>`;
 
 function render(){
+ renderMeet();
  $('#bInt').value=won(st.bInt);$('#vName').value=st.vName||'';$('#bAppl').value=won(st.bAppl);
  $('#iWorkBody').innerHTML=st.work.map((r,i)=>`<tr><td class="mvs"><button class="mv" type="button" data-wmv="${i}" data-dir="-1" title="위로" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-wmv="${i}" data-dir="1" title="아래로" ${i===st.work.length-1?'disabled':''}>▼</button></td><td>${txt('work',i,'n','항목')}</td><td>${mon('work',i,'a')}</td><td>${txt('work',i,'m')}</td>${del('work',i)}</tr>`).join('')+`<tr class="tot"><td></td><td>합계</td><td class="n" id="workTot">-</td><td colspan="2" id="workDiff"></td></tr>`;
  $('#iApplBody').innerHTML=st.appl.map((r,i)=>`<tr>${chk('appl',i)}<td>${txt('appl',i,'n','품목')}</td><td>${mon('appl',i,'a')}</td><td>${txt('appl',i,'m')}</td>${del('appl',i)}</tr>`).join('')+`<tr class="tot"><td></td><td>합계</td><td class="n" id="applTot">-</td><td colspan="2" id="applDiff"></td></tr>`;
@@ -691,7 +723,8 @@ function calc(){
 const onEdit=e=>{
  const el=e.target;
  if(el.id==='bInt'||el.id==='bAppl'){st[el.id]=num(el.value);return calc();}
- if(el.id==='vName'){st.vName=el.value;return calc();}
+ if(el.id==='vName'){st.vName=el.value;$('#meetTitle').textContent=st.vName||'업체';return calc();}
+ if(el.dataset.mi!=null){const m=st.meet[+el.dataset.mi];m[el.dataset.mf]=el.value;save();if(e.type==='change'&&(el.dataset.mf==='d'||el.dataset.mf==='t')){meetSort();renderMeet();}return;}
  if(!el.dataset.t)return;
  const r=st[el.dataset.t][+el.dataset.i],f=el.dataset.f;
  r[f]=el.type==='checkbox'?el.checked:(el.dataset.money?(el.value.trim()===''?'':num(el.value)):el.value);
@@ -701,13 +734,15 @@ const onEdit=e=>{
 P.addEventListener('focusout',e=>{const el=e.target;if(el.dataset.money&&el.value.trim()!=='')el.value=won(num(el.value));if(el.id==='bInt'||el.id==='bAppl')el.value=won(num(el.value));});
 P.addEventListener('click',e=>{
  const d=e.target.dataset;
+ if(e.target.id==='meetAdd'){st.meet.push({d:'',t:'',n:'',m:''});save();renderMeet();const ns=document.querySelectorAll('#meetList [data-mf="d"]');ns[ns.length-1]?.focus();window.cloudSchedule&&window.cloudSchedule();return;}
+ if(d.mdel!=null){const m=st.meet[+d.mdel];if((m.n||m.d)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}st.meet.splice(+d.mdel,1);save();renderMeet();window.cloudSchedule&&window.cloudSchedule();return;}
  if(d.wmv!=null){const k=+d.wmv,j=k+(+d.dir);if(j<0||j>=st.work.length)return;[st.work[k],st.work[j]]=[st.work[j],st.work[k]];save();render();document.querySelector(`[data-wmv="${j}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.del){const t=d.del,i=+d.i,r=st[t][i];
   if((r.n||r.a)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
   st[t].splice(i,1);save();render();}
  if(d.add){const blank={work:{n:'',a:'',m:''},vendors:{n:'',a:'',p:'',c:'',m:''},appl:{d:false,n:'',a:'',m:''},todo:{d:false,n:'',w:''}}[d.add];st[d.add].push(blank);save();render();const rows=document.querySelectorAll(`[data-t="${d.add}"][data-f="n"]`);rows[rows.length-1]?.focus();}
 });
-window.interiorState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o)return;st=Object.assign(structuredClone(DEF),o);render();}};
+window.interiorState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o)return;st=Object.assign(structuredClone(DEF),o);if(!Array.isArray(st.meet))st.meet=[];render();}};
 render();
 
 })();</script>
