@@ -848,6 +848,7 @@ const DEF={
   {icon:'🚿',name:'공용 욕실',memo:'',items:[it('상담','타일'),it('상담','욕조·샤워부스'),it('상담','수전·도기·수납장')]},
   {icon:'🧺',name:'다용도실·세탁실',memo:'',items:[it('필수','세탁기·건조기 세트','직렬/병렬 배치, 급배수·전원'),it('희망','로봇청소기 스테이션','자리·전원 (급배수형이면 배관)')]},
   {icon:'🌤️',name:'발코니',memo:'',items:[it('상담','바닥·벽 마감'),it('상담','확장 여부 확인')]},
+  {icon:'❄️',name:'실외기실',memo:'',items:[it('필수','시스템에어컨 실외기 자리','4대 기준 실외기 설치 공간·배관 경로 확인'),it('상담','루버창·환기'),it('상담','바닥 배수·방수')]},
   {icon:'🏠',name:'옥탑',memo:'',items:[it('필수','최대한 손대지 않기','필요한 보수만 진행')]},
   {icon:'☀️',name:'테라스',memo:'',items:[it('상담','바닥·방수 상태 점검'),it('상담','외부 조명·콘센트·수전')]}
  ],
@@ -857,6 +858,10 @@ if(!st||!Array.isArray(st.zones))st=JSON.parse(JSON.stringify(DEF));
 st.info=Object.assign({},DEF.info,st.info||{});
 if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));
 if(!Array.isArray(st.notes))st.notes=[];
+function migrate(o){let ch=false;o.mig=o.mig||{};
+ if(!o.mig.outdoor){o.mig.outdoor=1;ch=true;if(!o.zones.some(z=>/실외기/.test(z.name||''))){const i=o.zones.findIndex(z=>/발코니/.test(z.name||''));o.zones.splice(i<0?o.zones.length:i+1,0,{icon:'❄️',name:'실외기실',memo:'',items:[it('필수','시스템에어컨 실외기 자리','4대 기준 실외기 설치 공간·배관 경로 확인'),it('상담','루버창·환기'),it('상담','바닥 배수·방수')]})}}
+ return ch;}
+migrate(st);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const INFO=[['home','집 (단지·타입)'],['area','면적'],['type','구조'],['period','공사 희망 기간'],['way','진행 방식'],['budget','인테리어 예산'],['contact','연락처']];
@@ -1007,7 +1012,7 @@ P2.addEventListener('click',async e=>{const d=e.target.dataset;
  if(d.pdel){const[i,k]=d.pdel.split(':').map(Number);if(!confirm('이 사진을 지울까요?'))return;const ph=st.zones[i].photos.splice(k,1)[0];save();render();window.reqLoadPhotos();
   try{await window.photoStore.del(ph.id)}catch(err){}PH.delete(ph.id);window.cloudSchedule&&window.cloudSchedule();}
 });
-window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return;st=o;st.info=Object.assign({},DEF.info,o.info||{});if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));if(!Array.isArray(st.notes))st.notes=[];st.zones.forEach(z=>{if(!Array.isArray(z.items))z.items=[];if(!Array.isArray(z.photos))z.photos=[]});save();render();}};
+window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return false;st=o;const ch=migrate(st);st.info=Object.assign({},DEF.info,o.info||{});if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));if(!Array.isArray(st.notes))st.notes=[];st.zones.forEach(z=>{if(!Array.isArray(z.items))z.items=[];if(!Array.isArray(z.photos))z.photos=[]});save();render();return ch;}};
 render();
 })();
 </script>
@@ -1046,13 +1051,14 @@ async function load(){
     if(snap.exists()){
       const d=snap.data();
       const safe=(f,n)=>{try{f()}catch(err){console.warn(n+' 불러오기 문제',err)}};
-      if(d.req)safe(()=>window.reqState.set(d.req),'요구사항');
+      let reqCh=false;if(d.req)safe(()=>{reqCh=window.reqState.set(d.req)},'요구사항');
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
       safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
       const st=window.mainState.get(),filled=st.fStart>0||st.flow.some(r=>!r.auto&&(Number(r.i)||Number(r.o)));
       if(!(d.main&&d.main.flow)&&filled){loaded=true;return save();}
       if(!d.req){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
+      if(reqCh){loaded=true;return save();}   // 새 구역(실외기실)을 한 번 추가했으면 서버에도 저장
       show('☁️ 마지막 저장 '+(d.updatedAt?hhmm(d.updatedAt.toDate()):'')+' · 바꾸면 자동 저장');
       loaded=true;dirty=false;
     }else{   // 처음 쓰는 열쇠: 이 기기에 입력된 값이 있으면 서버에 올려 둠 (빈 값으로 덮어쓰지 않게)
