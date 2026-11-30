@@ -191,6 +191,19 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 .qrow.done textarea.q{text-decoration:line-through;color:var(--muted)}
 .qrow textarea.a{background:#eef8f3;border-color:#bfe6d3}
 @media (max-width:640px){.qrow{grid-template-columns:28px 1fr 28px}.qrow textarea.a{grid-column:2/3;grid-row:2}}
+.nadd{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:start;margin-bottom:10px}
+.nadd select{padding:9px 6px;font-weight:700;border-radius:999px}
+.nadd textarea{width:100%;min-height:44px;padding:10px;border-radius:10px;font:inherit;font-size:15px;resize:vertical}
+.nadd .rbtn{margin:0;height:44px}
+.nrow{display:grid;grid-template-columns:auto 1fr auto 28px;gap:8px;align-items:start;padding:8px 10px;border-radius:12px;margin-bottom:6px;background:#fffdf8;border:1px solid var(--line)}
+.nrow .tag{font-size:12px;font-weight:700;border:0;border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.nrow .tag.req{background:#fff0d4;color:#a8541f}.nrow .tag.ask{background:var(--sky);color:#3f67a3}
+.nrow textarea{width:100%;min-height:24px;border:0;background:transparent;padding:2px 0;font:inherit;font-size:15px;resize:none;line-height:1.5}
+.nrow textarea:focus{box-shadow:none;outline:0;background:#fff7d6;border-radius:6px}
+.nrow .dt{font-size:11px;color:var(--muted);white-space:nowrap;margin-top:4px}
+.nrow.done textarea{text-decoration:line-through;color:var(--muted)}
+.nrow .ok{width:18px;height:18px;margin-top:4px}
+@media (max-width:640px){.nadd{grid-template-columns:1fr auto}.nadd select{grid-column:1/-1;width:120px}.nrow .dt{display:none}}
 #reqPrintView{display:none}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -403,6 +416,12 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 <h2>우리 집 구조</h2>
 <figure class="plan"><img src="plan-e.jpg" alt="우리 집 평면도 (E타입)"><figcaption>E타입 평면도 · 실제 치수와 다를 수 있습니다 (옥탑·테라스는 별도 층)</figcaption></figure>
 <div class="inputs" id="reqInfo"></div>
+</section>
+<section id="r-notes">
+<h2>📝 생각나는 대로 메모 <span id="nCnt" style="margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)"></span></h2>
+<p class="small" style="margin-top:-6px">궁금한 점이나 요청사항을 떠오르는 대로 적어 두세요. 업체 전달용 글·인쇄에 함께 들어가고, 구역이나 '물어볼 것'으로 옮긴 메모는 체크하면 빠집니다.</p>
+<div class="nadd"><select id="nType"><option>💡 요청</option><option>❓ 궁금</option></select><textarea id="nText" placeholder="예: 안방 창문 쪽에 커튼 박스 가능한지? (Enter로 추가, 줄바꿈은 Shift+Enter)"></textarea><button type="button" class="rbtn" id="nAdd">추가</button></div>
+<div id="nList"></div>
 </section>
 <div class="reqbar">
 <div id="reqSum" class="reqsum"></div>
@@ -746,6 +765,7 @@ let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!st||!Array.isArray(st.zones))st=JSON.parse(JSON.stringify(DEF));
 st.info=Object.assign({},DEF.info,st.info||{});
 if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));
+if(!Array.isArray(st.notes))st.notes=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const INFO=[['home','집 (단지·타입)'],['area','면적'],['type','구조'],['period','공사 희망 기간'],['way','진행 방식'],['budget','인테리어 예산'],['contact','연락처']];
@@ -753,7 +773,7 @@ const pc=p=>(PRI.find(x=>x[0]===p)||PRI[2])[1];
 function grow(t){t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight+2)+'px'}
 function render(){
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
- document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
+ document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
  document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="cnt" data-zc="${i}"></span></h2>
   ${z.items.map((r,j)=>`<div class="ritem"><select class="${pc(r.p)}" data-z="${i}" data-j="${j}" data-f="p">${PRI.map(([v])=>`<option ${v===r.p?'selected':''}>${v}</option>`).join('')}</select>
    <input type="text" data-z="${i}" data-j="${j}" data-f="t" value="${esc(r.t)}" placeholder="항목 (예: 조명)">
@@ -764,6 +784,7 @@ function render(){
    ${(z.photos||[]).map((ph,k)=>`<div class="ph"><div class="wait" data-pimg="${ph.id}">불러오는 중…</div><button class="x" type="button" data-pdel="${i}:${k}" title="사진 삭제">×</button><input type="text" data-pcap="${i}:${k}" value="${esc(ph.cap)}" placeholder="설명 (예: 이 느낌의 바닥)"></div>`).join('')}
    <label class="padd"><b>＋</b>사진 넣기<input type="file" accept="image/*" multiple data-pup="${i}" hidden></label></div></div>
   <div class="zmemo"><textarea data-zm="${i}" placeholder="이 구역 메모 (참고 사진 링크, 치수 등)">${esc(z.memo)}</textarea></div></section>`).join('');
+ renderNotes();
  document.getElementById('reqQs').innerHTML=st.qs.map((r,k)=>`<div class="qrow ${r.done?'done':''}"><input type="checkbox" data-qd="${k}" ${r.done?'checked':''} title="답변 받음">
   <textarea class="q" data-qq="${k}" placeholder="물어볼 질문">${esc(r.q)}</textarea>
   <textarea class="a" data-qa="${k}" placeholder="업체 답변">${esc(r.a)}</textarea>
@@ -773,6 +794,16 @@ function render(){
  count();
  PH.size&&st.zones.forEach(z=>(z.photos||[]).forEach(p=>showPhoto(p.id)));
 }
+function renderNotes(){
+ const fd=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+ document.getElementById('nList').innerHTML=st.notes.map((n,k)=>`<div class="nrow ${n.done?'done':''}"><button type="button" class="tag ${n.t==='궁금'?'ask':'req'}" data-nt="${k}" title="눌러서 요청/궁금 바꾸기">${n.t==='궁금'?'❓ 궁금':'💡 요청'}</button>
+  <textarea data-nx="${k}" rows="1">${esc(n.x)}</textarea><span class="dt">${fd(n.at)} <input type="checkbox" class="ok" data-nd="${k}" ${n.done?'checked':''} title="정리 끝"></span>
+  <button class="del" type="button" data-ndel="${k}" title="삭제">×</button></div>`).join('')||'<p class="small">아직 메모가 없습니다.</p>';
+ document.getElementById('nList').querySelectorAll('textarea').forEach(grow);
+ const c=document.getElementById('nCnt');if(c)c.textContent=st.notes.length?`${st.notes.length}개 · 정리 끝 ${st.notes.filter(n=>n.done).length}`:'';
+}
+function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();if(!x)return;
+ st.notes.unshift({t:document.getElementById('nType').value.includes('궁금')?'궁금':'요청',x,at:Date.now(),done:false});ta.value='';grow(ta);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();ta.focus();}
 function count(){
  const all=st.zones.flatMap(z=>z.items);
  document.getElementById('reqSum').innerHTML=PRI.map(([v,c])=>`<span class="pill ${c}">${v} ${all.filter(r=>r.p===v).length}</span>`).join('');
@@ -781,8 +812,11 @@ function count(){
 }
 P2.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.ri){st.info[d.ri]=el.value}
- else if(d.zn!=null){st.zones[+d.zn].name=el.value;document.getElementById('reqNav').querySelectorAll('a')[+d.zn+1].textContent=st.zones[+d.zn].icon+' '+el.value}
+ else if(d.zn!=null){st.zones[+d.zn].name=el.value;document.getElementById('reqNav').querySelectorAll('a')[+d.zn+2].textContent=st.zones[+d.zn].icon+' '+el.value}
  else if(d.zm!=null){st.zones[+d.zm].memo=el.value;grow(el)}
+ else if(d.nx!=null){st.notes[+d.nx].x=el.value;grow(el)}
+ else if(d.nd!=null){st.notes[+d.nd].done=el.checked;el.closest('.nrow').classList.toggle('done',el.checked);renderNotes()}
+ else if(el.id==='nText'){grow(el);return}
  else if(d.qq!=null){st.qs[+d.qq].q=el.value;grow(el)}
  else if(d.qa!=null){st.qs[+d.qa].a=el.value;grow(el)}
  else if(d.qd!=null){st.qs[+d.qd].done=el.checked;el.closest('.qrow').classList.toggle('done',el.checked);count()}
@@ -790,13 +824,18 @@ P2.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else return;
  save();
 });
-P2.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.dataset.qd!=null)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+P2.addEventListener('keydown',e=>{if(e.target.id==='nText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();addNote()}});
+P2.addEventListener('change',e=>{if(e.target.id==='nType')return;if(e.target.tagName==='SELECT'||e.target.dataset.qd!=null||e.target.dataset.nd!=null)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 P2.addEventListener('click',e=>{const d=e.target.dataset;
  if(d.radd!=null){st.zones[+d.radd].items.push(it('필수',''));save();render();const ins=P2.querySelectorAll(`#rz${d.radd} [data-f="t"]`);ins[ins.length-1]?.focus();}
  else if(d.rdel){const[i,j]=d.rdel.split(':').map(Number),r=st.zones[i].items[j];
   if((r.t||r.d)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
   st.zones[i].items.splice(j,1);save();render();}
  else if(e.target.id==='reqZoneAdd'){st.zones.push({icon:'📍',name:'새 구역',memo:'',items:[it('필수','')]});save();render();document.getElementById('rz'+(st.zones.length-1)).scrollIntoView({behavior:'smooth'});}
+ else if(e.target.id==='nAdd')addNote();
+ else if(d.nt!=null){const n=st.notes[+d.nt];n.t=n.t==='궁금'?'요청':'궁금';save();renderNotes();window.cloudSchedule&&window.cloudSchedule();}
+ else if(d.ndel!=null){const n=st.notes[+d.ndel];if(n.x&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
+  st.notes.splice(+d.ndel,1);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();}
  else if(e.target.id==='qAdd'){st.qs.push({q:'',a:'',done:false});save();render();const qs=P2.querySelectorAll('[data-qq]');qs[qs.length-1]?.focus();window.cloudSchedule&&window.cloudSchedule();}
  else if(d.qdel!=null){const r=st.qs[+d.qdel];if((r.q||r.a)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
   st.qs.splice(+d.qdel,1);save();render();}
@@ -805,6 +844,7 @@ P2.addEventListener('click',e=>{const d=e.target.dataset;
 });
 function asText(){
  const L=['[인테리어 요구사항]',...INFO.filter(([k])=>st.info[k]).map(([k,l])=>`· ${l}: ${st.info[k]}`),'','※ 필수 = 꼭 해야 함 / 희망 = 가능하면 / 상담 = 견적·제안 부탁'];
+ const ns=st.notes.filter(n=>!n.done&&n.x.trim());if(ns.length){L.push('','■ 추가 요청·궁금한 점');ns.slice().reverse().forEach(n=>L.push(`- (${n.t}) ${n.x.trim()}`))}
  st.zones.forEach(z=>{const its=z.items.filter(r=>r.t||r.d);if(!its.length&&!z.memo&&!(z.photos||[]).length)return;
   L.push('',`■ ${z.name}`);its.forEach(r=>L.push(`- (${r.p}) ${r.t}${r.d?': '+r.d:''}`));if(z.memo)L.push(`  메모: ${z.memo}`);if((z.photos||[]).length)L.push(`  참고 사진 ${z.photos.length}장 (사진은 따로 보내 드립니다)`)});
  const qs=st.qs.filter(r=>r.q);if(qs.length){L.push('','■ 여쭤볼 것');qs.forEach((r,k)=>L.push(`${k+1}. ${r.q}${r.a?`\n   → ${r.a}`:''}`))}
@@ -815,7 +855,7 @@ async function copyText(btn){const t=asText();
  const o=btn.textContent;btn.textContent='✅ 복사했습니다 · 카톡에 붙여넣기';setTimeout(()=>btn.textContent=o,2200);}
 function printView(){
  let v=document.getElementById('reqPrintView');if(!v){v=document.createElement('div');v.id='reqPrintView';document.body.appendChild(v)}
- v.innerHTML=`<h1>인테리어 요구사항</h1><div>${INFO.filter(([k])=>st.info[k]).map(([k,l])=>`${l}: <b>${esc(st.info[k])}</b>`).join(' · ')}</div><img src="plan-e.jpg" alt=""><div style="font-size:11px">필수 = 꼭 해야 함 / 희망 = 가능하면 / 상담 = 견적·제안 부탁</div>`+
+ v.innerHTML=`<h1>인테리어 요구사항</h1><div>${INFO.filter(([k])=>st.info[k]).map(([k,l])=>`${l}: <b>${esc(st.info[k])}</b>`).join(' · ')}</div><img src="plan-e.jpg" alt=""><div style="font-size:11px">필수 = 꼭 해야 함 / 희망 = 가능하면 / 상담 = 견적·제안 부탁</div>`+(()=>{const ns=st.notes.filter(n=>!n.done&&n.x.trim()).slice().reverse();return ns.length?`<h3>📝 추가 요청·궁금한 점</h3><table>${ns.map(n=>`<tr><td class="p">${n.t}</td><td>${esc(n.x.trim()).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`:''})()+
   st.zones.map(z=>{const its=z.items.filter(r=>r.t||r.d);if(!its.length&&!z.memo&&!(z.photos||[]).length)return'';return `<h3>${z.icon} ${esc(z.name)}</h3><table>${its.map(r=>`<tr><td class="p">${r.p}</td><td class="t">${esc(r.t)}</td><td>${esc(r.d)}</td></tr>`).join('')}</table>${z.memo?`<div style="margin-top:4px">메모: ${esc(z.memo)}</div>`:''}${(z.photos||[]).filter(p=>PH.get(p.id)).length?`<div class="pimgs">${z.photos.filter(p=>PH.get(p.id)).map(p=>`<figure><img src="${PH.get(p.id)}" alt=""><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div>`:''}`}).join('')+(st.qs.some(r=>r.q)?`<h3>❓ 여쭤볼 것</h3><table>${st.qs.filter(r=>r.q).map((r,k)=>`<tr><td class="p">${k+1}</td><td>${esc(r.q)}</td><td style="width:40%">${esc(r.a)}</td></tr>`).join('')}</table>`:'');
  const imgs=[...v.querySelectorAll('img')];Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>window.print());
 }
