@@ -901,7 +901,7 @@ function renderNotes(){
 function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();if(!x)return;
  st.notes.unshift({t:document.getElementById('nType').value.includes('궁금')?'궁금':'요청',x,at:Date.now(),done:false});ta.value='';grow(ta);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();ta.focus();}
 // 도면 위 방 위치 (도면 이미지 기준 %, 구역 이름에 이 낱말이 들어가면 연결)
-const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53]];
+const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53],['실외기',16,31]];
 let act;try{act=localStorage.getItem('adelium-req-act')}catch(e){}act=act||'r-home';
 function zoneHS(name){name=name||'';const h=HS.find(([k])=>name.includes(k));return h||null}
 function renderLeft(){
