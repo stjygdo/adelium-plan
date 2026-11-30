@@ -345,14 +345,14 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 <p>노란 칸을 바꾸면 자동 계산·저장됩니다 · 공사별 합계는 자금 계획의 인테리어 칸에 자동 반영됩니다</p>
 </header>
 <nav>
-<a href="#i-work">공사별 예산</a><a href="#i-vendors">업체 견적</a><a href="#i-appl">가전·가구 목록</a><a href="#i-todo">일정·할 일</a>
+<a href="#i-work">공사별 예산</a><a href="#i-appl">가전·가구 목록</a><a href="#i-todo">일정·할 일</a>
 </nav>
 <main>
 
 <div class="kpis">
 <div class="kpi main"><div class="l">인테리어 합계</div><div class="v" id="k_int">-</div><div class="s" id="k_int_s">-</div></div>
 <div class="kpi main"><div class="l">가전 합계</div><div class="v" id="k_appl">-</div><div class="s" id="k_appl_s">-</div></div>
-<div class="kpi"><div class="l">최저 견적 업체</div><div class="v" id="k_best">-</div><div class="s" id="k_best_s">견적을 입력하세요</div></div>
+<div class="kpi"><div class="l">인테리어 업체</div><div class="v" id="k_best">-</div><div class="s">선정 완료</div></div>
 <div class="kpi"><div class="l">할 일 진행</div><div class="v" id="k_todo">-</div><div class="s">완료 / 전체</div></div>
 </div>
 
@@ -361,31 +361,22 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 <div class="inputs">
 <div><label>인테리어 예산</label><input type="text" inputmode="numeric" class="m" id="bInt"></div>
 <div><label>가전 예산</label><input type="text" inputmode="numeric" class="m" id="bAppl"></div>
+<div><label>선정한 인테리어 업체</label><input type="text" id="vName"></div>
 </div>
 </section>
 
 <section id="i-work">
 <h2>1. 공사별 예산표</h2>
 <div class="tbl"><table>
-<thead><tr><th style="width:30%">공사 항목</th><th class="n" style="width:24%">금액 (원)</th><th>메모</th><th style="width:36px"></th></tr></thead>
+<thead><tr><th style="width:62px">순서</th><th style="width:28%">공사 항목</th><th class="n" style="width:22%">금액 (원)</th><th>메모</th><th style="width:36px"></th></tr></thead>
 <tbody id="iWorkBody"></tbody>
 </table></div>
 <button class="add" data-add="work">+ 항목 추가</button>
 <p class="small">※ 금액을 하나라도 입력하면 합계가 자금 계획의 '인테리어' 칸에 들어갑니다. 모두 비우면 자금 계획에 적은 값을 그대로 씁니다.</p>
 </section>
 
-<section id="i-vendors">
-<h2>2. 업체 견적 비교</h2>
-<div class="tbl"><table>
-<thead><tr><th style="width:20%">업체</th><th class="n" style="width:18%">견적 (원)</th><th style="width:14%">공사 기간</th><th style="width:16%">연락처</th><th>메모 (포함 공사·A/S 등)</th><th style="width:36px"></th></tr></thead>
-<tbody id="iVendorsBody"></tbody>
-</table></div>
-<button class="add" data-add="vendors">+ 업체 추가</button>
-<p class="small">※ 가장 낮은 견적은 초록색으로 표시됩니다. 같은 공사 범위로 견적을 받아야 비교가 정확합니다.</p>
-</section>
-
 <section id="i-appl">
-<h2>3. 가전·가구 목록</h2>
+<h2>2. 가전·가구 목록</h2>
 <div class="tbl"><table>
 <thead><tr><th style="width:44px">구매</th><th style="width:26%">품목</th><th class="n" style="width:22%">예산 (원)</th><th>메모 (모델·크기 등)</th><th style="width:36px"></th></tr></thead>
 <tbody id="iApplBody"></tbody>
@@ -394,7 +385,7 @@ table.flow .note{display:block;font-size:12px;color:var(--muted)}
 </section>
 
 <section id="i-todo">
-<h2>4. 일정·할 일</h2>
+<h2>3. 일정·할 일</h2>
 <div class="tbl"><table>
 <thead><tr><th style="width:44px">완료</th><th>할 일</th><th style="width:28%">시기</th><th style="width:36px"></th></tr></thead>
 <tbody id="iTodoBody"></tbody>
@@ -660,7 +651,7 @@ const KEY='adelium-interior';
 const DEF={
  bInt:0,bAppl:0,
  work:['철거','샷시(창호)','도배','바닥','욕실','주방(싱크대)','조명·전기','필름·도장','중문','붙박이장','입주 청소','기타'].map(n=>({n,a:'',m:''})),
- vendors:[{n:'',a:'',p:'',c:'',m:''},{n:'',a:'',p:'',c:'',m:''},{n:'',a:'',p:'',c:'',m:''}],
+ vendors:[{n:'',a:'',p:'',c:'',m:''},{n:'',a:'',p:'',c:'',m:''},{n:'',a:'',p:'',c:'',m:''}],vName:'휘드82',
  appl:['냉장고','김치냉장고','세탁기','건조기','TV','에어컨','식기세척기','로봇청소기'].map(n=>({d:false,n,a:'',m:''})),
  todo:[['인테리어 업체 3곳 이상 견적 받기','11~12월'],['매도인과 잔금 전 공사 가능 여부 협의','12월'],['업체 계약 (공사 범위·기간·A/S 명시)','12월'],['잔금 및 소유권 이전','2027년 2월 초'],['인테리어 공사','잔금 직후 약 4~6주'],['가전 주문 (설치일 맞추기)','공사 끝나기 2~3주 전'],['입주 청소','공사 끝난 뒤'],['이사','입주 청소 뒤']].map(([n,w])=>({d:false,n,w}))
 };
@@ -674,9 +665,8 @@ const mon=(t,i,k)=>`<input type="text" inputmode="numeric" class="m" data-t="${t
 const chk=(t,i)=>`<td><input type="checkbox" class="chk" data-t="${t}" data-i="${i}" data-f="d" ${st[t][i].d?'checked':''}></td>`;
 
 function render(){
- $('#bInt').value=won(st.bInt);$('#bAppl').value=won(st.bAppl);
- $('#iWorkBody').innerHTML=st.work.map((r,i)=>`<tr><td>${txt('work',i,'n','항목')}</td><td>${mon('work',i,'a')}</td><td>${txt('work',i,'m')}</td>${del('work',i)}</tr>`).join('')+`<tr class="tot"><td>합계</td><td class="n" id="workTot">-</td><td colspan="2" id="workDiff"></td></tr>`;
- $('#iVendorsBody').innerHTML=st.vendors.map((r,i)=>`<tr id="v${i}"><td>${txt('vendors',i,'n','업체명')}</td><td>${mon('vendors',i,'a')}</td><td>${txt('vendors',i,'p','예: 5주')}</td><td>${txt('vendors',i,'c')}</td><td>${txt('vendors',i,'m')}</td>${del('vendors',i)}</tr>`).join('');
+ $('#bInt').value=won(st.bInt);$('#vName').value=st.vName||'';$('#bAppl').value=won(st.bAppl);
+ $('#iWorkBody').innerHTML=st.work.map((r,i)=>`<tr><td class="mvs"><button class="mv" type="button" data-wmv="${i}" data-dir="-1" title="위로" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-wmv="${i}" data-dir="1" title="아래로" ${i===st.work.length-1?'disabled':''}>▼</button></td><td>${txt('work',i,'n','항목')}</td><td>${mon('work',i,'a')}</td><td>${txt('work',i,'m')}</td>${del('work',i)}</tr>`).join('')+`<tr class="tot"><td></td><td>합계</td><td class="n" id="workTot">-</td><td colspan="2" id="workDiff"></td></tr>`;
  $('#iApplBody').innerHTML=st.appl.map((r,i)=>`<tr>${chk('appl',i)}<td>${txt('appl',i,'n','품목')}</td><td>${mon('appl',i,'a')}</td><td>${txt('appl',i,'m')}</td>${del('appl',i)}</tr>`).join('')+`<tr class="tot"><td></td><td>합계</td><td class="n" id="applTot">-</td><td colspan="2" id="applDiff"></td></tr>`;
  $('#iTodoBody').innerHTML=st.todo.map((r,i)=>`<tr id="t${i}">${chk('todo',i)}<td>${txt('todo',i,'n','할 일')}</td><td>${txt('todo',i,'w','시기')}</td>${del('todo',i)}</tr>`).join('');
  calc();
@@ -690,10 +680,7 @@ function calc(){
  $('#applTot').textContent=won(ap);$('#applDiff').innerHTML=diff(ap,st.bAppl);
  $('#k_int').textContent=man(wi);$('#k_int_s').innerHTML=`예산 ${man(st.bInt)} · `+(wi<=st.bInt?'남은 돈 '+man(st.bInt-wi):'초과 '+man(wi-st.bInt));
  $('#k_appl').textContent=man(ap);$('#k_appl_s').innerHTML=`예산 ${man(st.bAppl)} · `+(ap<=st.bAppl?'남은 돈 '+man(st.bAppl-ap):'초과 '+man(ap-st.bAppl));
- const vs=st.vendors.map((r,i)=>({i,n:r.n||`업체 ${i+1}`,a:num(r.a)})).filter(v=>v.a>0);
- st.vendors.forEach((_,i)=>$('#v'+i).classList.remove('best'));
- if(vs.length){const b=vs.reduce((x,y)=>y.a<x.a?y:x);$('#v'+b.i).classList.add('best');$('#k_best').textContent=b.n;$('#k_best_s').textContent=man(b.a)+(vs.length>1?` · 최고가와 ${man(Math.max(...vs.map(v=>v.a))-b.a)} 차이`:'');}
- else{$('#k_best').textContent='-';$('#k_best_s').textContent='견적을 입력하세요';}
+ $('#k_best').textContent=st.vName||'-';
  const done=st.todo.filter(t=>t.d).length;$('#k_todo').textContent=`${done} / ${st.todo.length}`;
  st.todo.forEach((t,i)=>$('#t'+i).classList.toggle('done',t.d));
  st.intTotal=any(st.work)?wi:null; st.applTotal=any(st.appl)?ap:null;
@@ -704,6 +691,7 @@ function calc(){
 const onEdit=e=>{
  const el=e.target;
  if(el.id==='bInt'||el.id==='bAppl'){st[el.id]=num(el.value);return calc();}
+ if(el.id==='vName'){st.vName=el.value;return calc();}
  if(!el.dataset.t)return;
  const r=st[el.dataset.t][+el.dataset.i],f=el.dataset.f;
  r[f]=el.type==='checkbox'?el.checked:(el.dataset.money?(el.value.trim()===''?'':num(el.value)):el.value);
@@ -713,6 +701,7 @@ const onEdit=e=>{
 P.addEventListener('focusout',e=>{const el=e.target;if(el.dataset.money&&el.value.trim()!=='')el.value=won(num(el.value));if(el.id==='bInt'||el.id==='bAppl')el.value=won(num(el.value));});
 P.addEventListener('click',e=>{
  const d=e.target.dataset;
+ if(d.wmv!=null){const k=+d.wmv,j=k+(+d.dir);if(j<0||j>=st.work.length)return;[st.work[k],st.work[j]]=[st.work[j],st.work[k]];save();render();document.querySelector(`[data-wmv="${j}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.del){const t=d.del,i=+d.i,r=st[t][i];
   if((r.n||r.a)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
   st[t].splice(i,1);save();render();}
