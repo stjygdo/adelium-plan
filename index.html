@@ -255,6 +255,27 @@ table.wtab{min-width:760px}
 }
 .mv2{display:flex;flex-direction:column;gap:3px}.mv2 .mv{width:24px;height:19px;font-size:9px;margin:0}
 .zmv{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;margin-left:8px}.zmv .mv{width:22px;height:22px;margin:0 0 0 2px}
+.mfilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mfz{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.mfz.on{background:var(--accent);color:#fff;border-color:var(--accent)}.mfz small{opacity:.75}
+.mgrp{font-weight:700;color:#a8541f;margin:14px 0 6px;padding-left:4px;border-left:4px solid #ffb36b}
+.mrow3{display:grid;grid-template-columns:26px 1fr 58px;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fffdf8}
+.mrow3 .chk{margin-top:9px;width:20px;height:20px}
+.mrow3.okd{background:var(--mint);border-color:#bfe6d3}.mrow3.okd .mt{text-decoration:line-through;color:var(--muted)}
+.mrow3.bad{border-color:#ffb3b5;background:#fff5f5}.mrow3.bad .mvv input{border-color:var(--warn);color:var(--warn);font-weight:700}
+.mmain{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mmain .mt{font-weight:700}
+.mline{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+.mline label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;white-space:nowrap}
+.mline label input{flex:1;min-width:0}
+.mwarn{font-size:12px;color:var(--warn);font-weight:700}.mwarn:empty{display:none}
+.mph{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ph.sm{width:72px}.ph.sm img,.ph.sm .wait{aspect-ratio:1}.ph.sm .x{width:22px;height:22px;line-height:22px;font-size:13px;top:3px;right:3px}
+.padd.sm{width:44px;height:44px;aspect-ratio:auto;font-size:18px;border-width:1.5px}
+.mctl{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end}.mctl .mv{margin:0}
+.madd{display:flex;gap:8px;align-items:center;margin-top:10px}.madd input{max-width:180px}.madd .add{margin:0}
+.mjump{border:1px dashed #ffb36b;background:#fff8f0;color:#b4561f;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;margin:-4px 0 10px}
+@media (max-width:640px){.mline{grid-template-columns:1fr}.mrow3{grid-template-columns:24px 1fr 30px}.mctl{flex-direction:column}}
 #reqPrintView{display:none}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -475,6 +496,13 @@ table.wtab{min-width:760px}
 <h2>🏠 집 정보</h2>
 <p class="small" style="margin-top:-6px">E타입 · 옥탑·테라스는 위층(다락층)이라 도면에 없습니다. 왼쪽 목록에서 고르세요.</p>
 <div class="inputs" id="reqInfo"></div>
+</section>
+<section id="r-meas" class="rsec">
+<h2>📏 실측 체크리스트 <span id="mCnt" style="margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)"></span></h2>
+<p class="small" style="margin-top:-6px">현장에서 재고 바로 적으세요. 기준보다 작은 값은 빨간색으로 표시됩니다. 📷로 사진도 남길 수 있습니다.</p>
+<div class="mfilter" id="mFilter"></div>
+<div id="mList"></div>
+<div class="madd"><input type="text" id="mNewZ" list="mZones" placeholder="구역 (예: 주방)"><datalist id="mZones"></datalist><button class="add" type="button" id="mAdd">+ 점검 항목 추가</button></div>
 </section>
 <section id="r-notes" class="rsec">
 <h2>📝 생각나는 대로 메모 <span id="nCnt" style="margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)"></span></h2>
@@ -871,7 +899,7 @@ function grow(t){t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight
 function render(){
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
  document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
- document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><span class="cnt" data-zc="${i}"></span></h2>
+ document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><span class="cnt" data-zc="${i}"></span></h2>${measFor(z.name).map(mzn=>`<button type="button" class="mjump" data-mgo="${esc(mzn)}">📏 ${esc(mzn)} 실측 ${st.meas.filter(r=>r.z===mzn).length}개 보기</button>`).join(' ')}
   ${z.items.map((r,j)=>`<div class="ritem"><span class="mv2"><button class="mv" type="button" data-imv="${i}:${j}" data-dir="-1" title="위로" ${j===0?'disabled':''}>▲</button><button class="mv" type="button" data-imv="${i}:${j}" data-dir="1" title="아래로" ${j===z.items.length-1?'disabled':''}>▼</button></span><select class="${pc(r.p)}" data-z="${i}" data-j="${j}" data-f="p">${PRI.map(([v])=>`<option ${v===r.p?'selected':''}>${v}</option>`).join('')}</select>
    <input type="text" data-z="${i}" data-j="${j}" data-f="t" value="${esc(r.t)}" placeholder="항목 (예: 조명)">
    <textarea data-z="${i}" data-j="${j}" data-f="d" placeholder="요구사항을 자세히 (위치·제품·치수 등)">${esc(r.d)}</textarea>
@@ -882,6 +910,7 @@ function render(){
    <label class="padd"><b>＋</b>사진 넣기<input type="file" accept="image/*" multiple data-pup="${i}" hidden></label></div></div>
   <div class="zmemo"><textarea data-zm="${i}" placeholder="이 구역 메모 (참고 사진 링크, 치수 등)">${esc(z.memo)}</textarea></div></section>`).join('');
  renderNotes();
+ renderMeas();
  document.getElementById('reqQs').innerHTML=st.qs.map((r,k)=>`<div class="qrow ${r.done?'done':''}"><span class="mv2"><button class="mv" type="button" data-qmv="${k}" data-dir="-1" title="위로" ${k===0?'disabled':''}>▲</button><button class="mv" type="button" data-qmv="${k}" data-dir="1" title="아래로" ${k===st.qs.length-1?'disabled':''}>▼</button></span><input type="checkbox" data-qd="${k}" ${r.done?'checked':''} title="답변 받음">
   <textarea class="q" data-qq="${k}" placeholder="물어볼 질문">${esc(r.q)}</textarea>
   <textarea class="a" data-qa="${k}" placeholder="업체 답변">${esc(r.a)}</textarea>
@@ -905,8 +934,95 @@ function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();i
 const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53],['실외기',16,31],['세탁',41,11]];
 let act;try{act=localStorage.getItem('adelium-req-act')}catch(e){}act=act||'r-home';
 function zoneHS(name){name=name||'';const h=HS.find(([k])=>name.includes(k));return h||null}
+// ===== 📏 실측 체크리스트 =====
+const MDEF=[
+ ['주방','냉장고장 안쪽 폭','1,627mm 이상 (냉장고 914 + 김치냉장고 697 + 간격)',1627],
+ ['주방','냉장고장 높이','1,875mm 이상 (상단 15mm 여유)',1875],
+ ['주방','냉장고장 깊이','700mm 장',700],
+ ['주방','식기세척기 하부장 폭','600mm',600],
+ ['주방','식기세척기 하부장 높이 (상판 아래)','815mm 이상',815],
+ ['주방','식기세척기 하부장 깊이','567mm 이상',567],
+ ['주방','걸레받이 높이','150mm (로니 150~180 미만)',150],
+ ['주방','로니 히든스테이션 자리 싱크대 폭·깊이','폭 600 · 깊이 500mm 이상',null],
+ ['주방','인덕션 자리·전용 전기 배선','220V 전용선 있는지',null],
+ ['주방','사선 벽 길이','도면 4.0m · 2.5m',null],
+ ['주방','급수·배수 위치','냉장고 직수 · 식기세척기 · 얼음정수기',null],
+ ['세탁실','가로 × 세로 × 높이','워시콤보 + 미니워시 들어가는지',null],
+ ['세탁실','급수·배수·콘센트 위치','',null],
+ ['실외기실','가로 × 세로','실외기 4대분 공간',null],
+ ['실외기실','배관 경로·타공 위치','',null],
+ ['거실','TV 벽 폭','86인치 약 1,920mm 이상',1920],
+ ['거실','TV 벽 재질','콘크리트 / 석고 (보강 필요?)',null],
+ ['거실','보이드 고창 크기','도면 3.7 × 0.6m · 전동커튼',null],
+ ['집 전체','분전반 메인 차단기 용량','인덕션 + 에어컨 4대 감당되는지 (사진)',null],
+ ['집 전체','보일러 모델·위치','원격 제어 되는지 (사진)',null],
+ ['집 전체','전열교환기 모델·위치','(사진)',null],
+ ['집 전체','시스템에어컨 실내기 자리','거실 · 안방 · 방1 · 방2',null],
+ ['집 전체','천장고','',null],
+ ['집 전체','창호(샷시) 상태','결로 · 파손 · 틈',null],
+ ['현관','중문 자리 폭 × 높이','',null],
+ ['작은방 1','다락 계단 위치·폭','',null],
+ ['욕실','공용·안방 욕실 배관·배수 위치, 타일 상태','',null],
+ ['옥탑','박공 천장 높이 (가장 높은 곳 · 가장자리)','용마루 약 3.0m',null],
+ ['테라스','방수 상태 · 배수구','(사진)',null],
+ ['테라스','방2 천장 · 대피공간 누수 흔적','(사진)',null]
+].map(([z,t,std,min])=>({z,t,std,min,v:'',ok:false,m:'',ph:[]}));
+if(!Array.isArray(st.meas))st.meas=JSON.parse(JSON.stringify(MDEF));
+st.meas.forEach(r=>{if(r.z==='전체')r.z='집 전체'});
+let mz='모두';
+const firstNum=v=>{const m=String(v||'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:null};
+const isBad=r=>r.min&&firstNum(r.v)!=null&&firstNum(r.v)<r.min;
+const mZones=()=>[...new Set(st.meas.map(r=>r.z||'기타'))];
+function measFor(zname){zname=zname||'';const head=zname.replace(/·.*/,'').trim();return mZones().filter(z=>zname.includes(z)||z.includes(head)||(z==='욕실'&&zname.includes('욕실'))||(z==='집 전체'&&zname.includes('전체')))}
+function renderMeas(){
+ const zs=mZones();if(mz!=='모두'&&!zs.includes(mz))mz='모두';
+ const cnt=z=>{const a=st.meas.filter(r=>z==='모두'||r.z===z);return `${a.filter(r=>r.ok).length}/${a.length}`};
+ document.getElementById('mFilter').innerHTML=['모두',...zs].map(z=>`<button type="button" class="mfz ${z===mz?'on':''}" data-mz="${esc(z)}">${esc(z)} <small>${cnt(z)}</small></button>`).join('');
+ document.getElementById('mZones').innerHTML=zs.map(z=>`<option value="${esc(z)}">`).join('');
+ const nz=document.getElementById('mNewZ');if(mz!=='모두')nz.value=mz;
+ let html='',last=null;
+ st.meas.forEach((r,k)=>{if(mz!=='모두'&&r.z!==mz)return;
+  if(r.z!==last){html+=`<div class="mgrp">${esc(r.z||'기타')}</div>`;last=r.z;}
+  const same=st.meas.map((x,i)=>x.z===r.z?i:-1).filter(i=>i>=0),pos=same.indexOf(k);
+  html+=`<div class="mrow3 ${r.ok?'okd':''} ${isBad(r)?'bad':''}"><input type="checkbox" class="chk" data-mk="${k}" data-mf="ok" ${r.ok?'checked':''} title="확인 끝">
+  <div class="mmain"><input type="text" class="mt" data-mk="${k}" data-mf="t" value="${esc(r.t)}" placeholder="점검할 것">
+   <div class="mline"><label>기준<input type="text" data-mk="${k}" data-mf="std" value="${esc(r.std)}" placeholder="기준·참고"></label><label class="mvv">잰 값<input type="text" inputmode="text" data-mk="${k}" data-mf="v" value="${esc(r.v)}" placeholder="예: 1,630mm"></label></div>
+   <div class="mwarn">${isBad(r)?`⚠ 기준 ${r.min.toLocaleString('ko-KR')}mm보다 작습니다`:''}</div>
+   <input type="text" class="mm" data-mk="${k}" data-mf="m" value="${esc(r.m)}" placeholder="메모">
+   <div class="mph">${(r.ph||[]).map((p,j)=>`<div class="ph sm"><div class="wait" data-pimg="${p.id}">…</div><button class="x" type="button" data-mpdel="${k}:${j}" title="사진 삭제">×</button></div>`).join('')}<label class="padd sm">📷<input type="file" accept="image/*" multiple data-mup="${k}" hidden></label></div>
+  </div>
+  <div class="mctl"><button class="mv" type="button" data-mmv="${k}" data-dir="-1" ${pos===0?'disabled':''}>▲</button><button class="mv" type="button" data-mmv="${k}" data-dir="1" ${pos===same.length-1?'disabled':''}>▼</button><button class="del" type="button" data-mdel="${k}" title="삭제">×</button></div></div>`;});
+ document.getElementById('mList').innerHTML=html||'<p class="small">항목이 없습니다. 아래에서 추가하세요.</p>';
+ document.getElementById('mCnt').textContent=`확인 ${st.meas.filter(r=>r.ok).length} / ${st.meas.length}`;
+ PH.size&&st.meas.forEach(r=>(r.ph||[]).forEach(p=>showPhoto(p.id)));
+}
+P2.addEventListener('input',e=>{const el=e.target,d=el.dataset;if(d.mk==null)return;const r=st.meas[+d.mk];
+ if(d.mf==='ok'){r.ok=el.checked;el.closest('.mrow3').classList.toggle('okd',el.checked);document.getElementById('mCnt').textContent=`확인 ${st.meas.filter(x=>x.ok).length} / ${st.meas.length}`;save();renderLeft();applyActive();return;}
+ r[d.mf]=el.value;save();
+ if(d.mf==='v'){const row=el.closest('.mrow3');row.classList.toggle('bad',isBad(r));row.querySelector('.mwarn').textContent=isBad(r)?`⚠ 기준 ${r.min.toLocaleString('ko-KR')}mm보다 작습니다`:''}
+});
+P2.addEventListener('change',e=>{if(e.target.dataset.mk!=null&&e.target.type==='checkbox')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+P2.addEventListener('click',async e=>{const d=e.target.dataset;
+ if(d.mz!=null||e.target.closest('[data-mz]')){mz=e.target.closest('[data-mz]').dataset.mz;renderMeas();return;}
+ if(e.target.closest('[data-mgo]')){mz=e.target.closest('[data-mgo]').dataset.mgo;renderMeas();show('r-meas');return;}
+ if(e.target.id==='mAdd'){const z=document.getElementById('mNewZ').value.trim()||(mz!=='모두'?mz:'기타');
+  let at=-1;st.meas.forEach((r,i)=>{if(r.z===z)at=i});const item={z,t:'',std:'',min:null,v:'',ok:false,m:'',ph:[]};
+  at<0?st.meas.push(item):st.meas.splice(at+1,0,item);save();renderMeas();renderLeft();applyActive();const ts=P2.querySelectorAll('#mList [data-mf="t"]');[...ts].find(x=>!x.value)?.focus();return;}
+ if(d.mmv!=null){const k=+d.mmv,same=st.meas.map((x,i)=>x.z===st.meas[k].z?i:-1).filter(i=>i>=0),p=same.indexOf(k),j=same[p+(+d.dir)];if(j==null)return;
+  [st.meas[k],st.meas[j]]=[st.meas[j],st.meas[k]];save();renderMeas();P2.querySelector(`[data-mmv="${j}"][data-dir="${d.dir}"]`)?.focus();return;}
+ if(d.mdel!=null){const r=st.meas[+d.mdel];if((r.t||r.v||r.m)&&!d.armed){e.target.dataset.armed='1';e.target.textContent='삭제?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.armed;e.target.textContent='×'}},2500);return;}
+  st.meas.splice(+d.mdel,1);save();renderMeas();renderLeft();applyActive();return;}
+ if(d.mpdel){const[k,j]=d.mpdel.split(':').map(Number);if(!confirm('이 사진을 지울까요?'))return;const p=st.meas[k].ph.splice(j,1)[0];save();renderMeas();window.reqLoadPhotos();
+  try{await window.photoStore.del(p.id)}catch(err){}PH.delete(p.id);window.cloudSchedule&&window.cloudSchedule();}
+});
+P2.addEventListener('change',async e=>{const el=e.target;if(el.dataset.mup==null)return;const k=+el.dataset.mup,files=[...el.files];el.value='';if(!files.length)return;
+ if(!window.photoStore||!window.photoStore.ready){alert('사진은 비밀 링크로 들어왔을 때만 저장할 수 있습니다.');return;}
+ for(const f of files){try{const dd=await shrink(f),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+   await window.photoStore.put(id,dd);PH.set(id,dd);(st.meas[k].ph=st.meas[k].ph||[]).push({id,cap:''});save();}
+  catch(err){alert('사진을 올리지 못했습니다: '+(err.code||err.message||err));}}
+ renderMeas();window.reqLoadPhotos();window.cloudSchedule&&window.cloudSchedule();});
 function renderLeft(){
- const chips=[['r-home','🏠 집 정보',''],['r-notes','📝 메모',st.notes.length||''],...st.zones.map((z,i)=>['rz'+i,`${z.icon} ${z.name}`,z.items.length]),['r-qs','❓ 물어볼 것',`${st.qs.filter(r=>r.done).length}/${st.qs.length}`]];
+ const chips=[['r-home','🏠 집 정보',''],['r-meas','📏 실측',`${(st.meas||[]).filter(r=>r.ok).length}/${(st.meas||[]).length}`],['r-notes','📝 메모',st.notes.length||''],...st.zones.map((z,i)=>['rz'+i,`${z.icon} ${z.name}`,z.items.length]),['r-qs','❓ 물어볼 것',`${st.qs.filter(r=>r.done).length}/${st.qs.length}`]];
  document.getElementById('zChips').innerHTML=chips.map(([id,l,n])=>`<button type="button" class="zc ${id===act?'on':''}" data-show="${id}">${esc(l)}${n!==''?`<small>${n}</small>`:''}</button>`).join('')+`<button type="button" class="zc addz" id="reqZoneAdd">+ 구역</button>`;
  const used=new Set();
  document.getElementById('hsLayer').innerHTML=st.zones.map((z,i)=>{const h=zoneHS(z.name);if(!h||used.has(h[0]))return'';used.add(h[0]);
@@ -973,6 +1089,7 @@ function asText(){
  const ns=st.notes.filter(n=>!n.done&&n.x.trim());if(ns.length){L.push('','■ 추가 요청·궁금한 점');ns.slice().reverse().forEach(n=>L.push(`- (${n.t}) ${n.x.trim()}`))}
  st.zones.forEach(z=>{const its=z.items.filter(r=>r.t||r.d);if(!its.length&&!z.memo&&!(z.photos||[]).length)return;
   L.push('',`■ ${z.name}`);its.forEach(r=>L.push(`- (${r.p}) ${r.t}${r.d?': '+r.d:''}`));if(z.memo)L.push(`  메모: ${z.memo}`);if((z.photos||[]).length)L.push(`  참고 사진 ${z.photos.length}장 (사진은 따로 보내 드립니다)`)});
+ const ms=(st.meas||[]).filter(r=>r.v||r.m);if(ms.length){L.push('','■ 실측 결과');ms.forEach(r=>L.push(`- [${r.z}] ${r.t}: ${r.v||'-'}${r.std?` (기준 ${r.std})`:''}${r.m?` · ${r.m}`:''}${isBad(r)?' ⚠ 기준보다 작음':''}`))}
  const qs=st.qs.filter(r=>r.q);if(qs.length){L.push('','■ 여쭤볼 것');qs.forEach((r,k)=>L.push(`${k+1}. ${r.q}${r.a?`\n   → ${r.a}`:''}`))}
  return L.join('\n');
 }
@@ -982,7 +1099,7 @@ async function copyText(btn){const t=asText();
 function printView(){
  let v=document.getElementById('reqPrintView');if(!v){v=document.createElement('div');v.id='reqPrintView';document.body.appendChild(v)}
  v.innerHTML=`<h1>인테리어 요구사항</h1><div>${INFO.filter(([k])=>st.info[k]).map(([k,l])=>`${l}: <b>${esc(st.info[k])}</b>`).join(' · ')}</div><img src="plan-e.jpg" alt=""><div style="font-size:11px">필수 = 꼭 해야 함 / 희망 = 가능하면 / 상담 = 견적·제안 부탁</div>`+(()=>{const ns=st.notes.filter(n=>!n.done&&n.x.trim()).slice().reverse();return ns.length?`<h3>📝 추가 요청·궁금한 점</h3><table>${ns.map(n=>`<tr><td class="p">${n.t}</td><td>${esc(n.x.trim()).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`:''})()+
-  st.zones.map(z=>{const its=z.items.filter(r=>r.t||r.d);if(!its.length&&!z.memo&&!(z.photos||[]).length)return'';return `<h3>${z.icon} ${esc(z.name)}</h3><table>${its.map(r=>`<tr><td class="p">${r.p}</td><td class="t">${esc(r.t)}</td><td>${esc(r.d)}</td></tr>`).join('')}</table>${z.memo?`<div style="margin-top:4px">메모: ${esc(z.memo)}</div>`:''}${(z.photos||[]).filter(p=>PH.get(p.id)).length?`<div class="pimgs">${z.photos.filter(p=>PH.get(p.id)).map(p=>`<figure><img src="${PH.get(p.id)}" alt=""><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div>`:''}`}).join('')+(st.qs.some(r=>r.q)?`<h3>❓ 여쭤볼 것</h3><table>${st.qs.filter(r=>r.q).map((r,k)=>`<tr><td class="p">${k+1}</td><td>${esc(r.q)}</td><td style="width:40%">${esc(r.a)}</td></tr>`).join('')}</table>`:'');
+  st.zones.map(z=>{const its=z.items.filter(r=>r.t||r.d);if(!its.length&&!z.memo&&!(z.photos||[]).length)return'';return `<h3>${z.icon} ${esc(z.name)}</h3><table>${its.map(r=>`<tr><td class="p">${r.p}</td><td class="t">${esc(r.t)}</td><td>${esc(r.d)}</td></tr>`).join('')}</table>${z.memo?`<div style="margin-top:4px">메모: ${esc(z.memo)}</div>`:''}${(z.photos||[]).filter(p=>PH.get(p.id)).length?`<div class="pimgs">${z.photos.filter(p=>PH.get(p.id)).map(p=>`<figure><img src="${PH.get(p.id)}" alt=""><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div>`:''}`}).join('')+((st.meas||[]).some(r=>r.v||r.m)?`<h3>📏 실측 결과</h3><table>${st.meas.filter(r=>r.v||r.m).map(r=>`<tr><td class="p">${esc(r.z)}</td><td class="t">${esc(r.t)}</td><td>${esc(r.v)}${r.std?` <span style="color:#666">(기준 ${esc(r.std)})</span>`:''}${r.m?`<br>${esc(r.m)}`:''}${isBad(r)?' <b>⚠</b>':''}</td></tr>`).join('')}</table>`:'')+(st.qs.some(r=>r.q)?`<h3>❓ 여쭤볼 것</h3><table>${st.qs.filter(r=>r.q).map((r,k)=>`<tr><td class="p">${k+1}</td><td>${esc(r.q)}</td><td style="width:40%">${esc(r.a)}</td></tr>`).join('')}</table>`:'');
  const imgs=[...v.querySelectorAll('img')];Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))).then(()=>window.print());
 }
 // ----- 스타일 사진: 줄여서(최대 1280px JPEG) 서버 문서 하나에 한 장씩 저장
@@ -991,7 +1108,7 @@ function showPhoto(id){const box=P2.querySelector(`[data-pimg="${id}"]`);if(!box
  if(d===null){box.textContent='사진을 불러오지 못했습니다';return;}
  if(!d)return;const img=document.createElement('img');img.src=d;img.alt='';img.dataset.zoom=id;box.replaceWith(img);}
 window.reqLoadPhotos=async()=>{if(!window.photoStore)return;
- for(const z of st.zones)for(const ph of (z.photos||[])){if(PH.has(ph.id)){showPhoto(ph.id);continue;}
+ for(const ph of [...st.zones.flatMap(z=>z.photos||[]),...(st.meas||[]).flatMap(r=>r.ph||[])]){if(PH.has(ph.id)){showPhoto(ph.id);continue;}
   try{const d=await window.photoStore.get(ph.id);PH.set(ph.id,d||null)}catch(e){PH.set(ph.id,null)}showPhoto(ph.id);}};
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const m=1280;if(Math.max(w,h)>m){const r=m/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
@@ -1009,11 +1126,11 @@ P2.addEventListener('change',async e=>{const el=e.target;if(el.dataset.pup==null
 P2.addEventListener('input',e=>{const d=e.target.dataset;if(d.pcap==null)return;const[i,k]=d.pcap.split(':').map(Number);st.zones[i].photos[k].cap=e.target.value;save();});
 P2.addEventListener('click',async e=>{const d=e.target.dataset;
  if(d.zoom){const lb=document.getElementById('lightbox')||Object.assign(document.body.appendChild(document.createElement('div')),{id:'lightbox'});
-  const ph=st.zones.flatMap(z=>z.photos||[]).find(p=>p.id===d.zoom);lb.innerHTML=`<img src="${PH.get(d.zoom)}" alt=""><div>${esc(ph&&ph.cap||'')}</div>`;lb.classList.add('on');lb.onclick=()=>lb.classList.remove('on');return;}
+  const ph=[...st.zones.flatMap(z=>z.photos||[]),...(st.meas||[]).flatMap(r=>r.ph||[])].find(p=>p.id===d.zoom);lb.innerHTML=`<img src="${PH.get(d.zoom)}" alt=""><div>${esc(ph&&ph.cap||'')}</div>`;lb.classList.add('on');lb.onclick=()=>lb.classList.remove('on');return;}
  if(d.pdel){const[i,k]=d.pdel.split(':').map(Number);if(!confirm('이 사진을 지울까요?'))return;const ph=st.zones[i].photos.splice(k,1)[0];save();render();window.reqLoadPhotos();
   try{await window.photoStore.del(ph.id)}catch(err){}PH.delete(ph.id);window.cloudSchedule&&window.cloudSchedule();}
 });
-window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return false;st=o;const ch=migrate(st);st.info=Object.assign({},DEF.info,o.info||{});if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));if(!Array.isArray(st.notes))st.notes=[];st.zones.forEach(z=>{if(!Array.isArray(z.items))z.items=[];if(!Array.isArray(z.photos))z.photos=[]});save();render();return ch;}};
+window.reqState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.zones))return false;st=o;const ch=migrate(st);st.info=Object.assign({},DEF.info,o.info||{});if(!Array.isArray(st.qs))st.qs=JSON.parse(JSON.stringify(DEF.qs));if(!Array.isArray(st.notes))st.notes=[];if(!Array.isArray(st.meas))st.meas=JSON.parse(JSON.stringify(MDEF));st.meas.forEach(r=>{if(r.z==='전체')r.z='집 전체'});st.zones.forEach(z=>{if(!Array.isArray(z.items))z.items=[];if(!Array.isArray(z.photos))z.photos=[]});save();render();return ch;}};
 render();
 })();
 </script>
