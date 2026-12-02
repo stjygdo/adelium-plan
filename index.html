@@ -296,7 +296,7 @@ table.wtab{min-width:760px}
 #reqPrintView{display:none}
 /* ----- 업체용 보기 (보기 전용) ----- */
 .vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #reqZoneAdd,.vendor #reqLink,
-.vendor .add,.vendor .del,.vendor .mv,.vendor .mv2,.vendor .zmv,.vendor .padd,.vendor .ph .x,.vendor .nadd,.vendor .nrow .ok{display:none!important}
+.vendor #r-home,.vendor [data-show="r-home"],.vendor .add,.vendor .del,.vendor .mv,.vendor .mv2,.vendor .zmv,.vendor .padd,.vendor .ph .x,.vendor .nadd,.vendor .nrow .ok{display:none!important}
 .vendor #cloud{cursor:default}
 .vload #reqRight,.vload #zChips,.vload #hsLayer,.vload #reqSum{visibility:hidden}
 .vendor #p2 input,.vendor #p2 textarea,.vendor #p2 select{pointer-events:none;resize:none}
@@ -970,7 +970,7 @@ function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();i
  st.notes.unshift({t:document.getElementById('nType').value.includes('궁금')?'궁금':'요청',x,at:Date.now(),done:false});ta.value='';grow(ta);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();ta.focus();}
 // 도면 위 방 위치 (도면 이미지 기준 %, 구역 이름에 이 낱말이 들어가면 연결)
 const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53],['실외기',16,31],['세탁',41,11]];
-let act;try{act=localStorage.getItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act')}catch(e){}act=act||'r-home';if(window.VENDOR&&act==='r-meas')act='r-home';
+let act;try{act=localStorage.getItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act')}catch(e){}act=act||'r-home';if(window.VENDOR&&(act==='r-meas'||act==='r-home'))act='rz0';
 function zoneHS(name){name=name||'';const h=HS.find(([k])=>name.includes(k));return h||null}
 // ===== 📏 실측 때 확인할 것 (간단 체크리스트) =====
 const MDEF=[['주방','냉장고장 안쪽 폭·높이·깊이'],['주방','식기세척기 하부장 폭·높이·깊이'],['주방','걸레받이 높이'],['주방','로니 히든스테이션 자리'],['주방','인덕션 자리·전용 전기'],['주방','사선 벽 길이'],['주방','급수·배수 위치'],['세탁실','크기, 급배수·콘센트 위치'],['실외기실','크기, 배관 경로'],['거실','TV 벽 폭·재질'],['거실','보이드 고창 크기'],['집 전체','분전반 용량 (사진)'],['집 전체','보일러·전열교환기 모델·위치 (사진)'],['집 전체','시스템에어컨 실내기 자리'],['집 전체','천장고'],['집 전체','창호(샷시) 상태'],['현관','중문 자리'],['작은방 1','다락 계단 위치·폭'],['욕실','배관·배수 위치, 타일 상태'],['옥탑','박공 천장 높이'],['테라스','방수 상태·배수구'],['테라스','방2 천장·대피공간 누수 흔적']].map(([z,t])=>({x:`${z} - ${t}`,ok:false}));
@@ -1004,7 +1004,7 @@ function renderLeft(){
   return `<button type="button" class="hs ${'rz'+i===act?'on':''}" data-show="rz${i}" style="left:${h[1]}%;top:${h[2]}%"><span class="lf">${esc(z.name)}</span><span class="ls">${esc((z.name||'').replace(/·.*/,''))}</span></button>`}).join('');
 }
 function applyActive(){
- if(!document.getElementById(act))act='r-home';
+ if(!document.getElementById(act))act=window.VENDOR?'rz0':'r-home';
  document.querySelectorAll('#reqRight .rsec,#reqRight .zone').forEach(el=>el.classList.toggle('on',el.id===act));
  P2.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show===act));
 }
@@ -1190,7 +1190,7 @@ window.photoStore={
 window.cloudSchedule=schedule;
 // ----- 업체용 링크 (req.html#v=열쇠): 업체 전달용 글과 같은 범위만 복사. 실측 체크리스트·체크한 메모는 빠짐
 function vendorPick(r){return{
-  info:r.info||{},
+  info:{},
   notes:(r.notes||[]).filter(n=>!n.done&&String(n.x||'').trim()).map(n=>({t:n.t,x:n.x,at:n.at||0})).reverse(),
   zones:(r.zones||[]).map(z=>({icon:z.icon,name:z.name,memo:z.memo||'',items:(z.items||[]).filter(x=>x.t||x.d).map(x=>({p:x.p,t:x.t,d:x.d})),photos:(z.photos||[]).map(p=>({id:p.id,cap:p.cap||''}))})),
   qs:(r.qs||[]).filter(x=>x.q).map(x=>({q:x.q,a:x.a||'',done:!!x.done}))};}
@@ -1226,7 +1226,7 @@ if(V){
   const db=getFirestore(getApps()[0]),btn=document.getElementById('cloud'),root=document.documentElement;
   const hhmm=d=>d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   document.title='인테리어 요구사항 · 아델리움 3차';
-  document.getElementById('p2sub').textContent='아델리움 3차 E타입 · 도면의 방을 누르면 오른쪽에 요구사항이 열립니다 · 집주인이 고치면 바로 반영됩니다';
+  document.getElementById('p2sub').textContent='도면의 방을 누르면 오른쪽에 요구사항이 열립니다 · 집주인이 고치면 바로 반영됩니다';
   window.photoStore={ready:false,put:async()=>{throw new Error('읽기 전용')},del:async()=>{},
     get:async id=>{const s=await getDoc(doc(db,'plans',V+'~ph~'+id));return s.exists()&&s.data().data||null;}};
   // 보기 전용: 도면·목록 이동, 사진 크게 보기, 글 복사·인쇄만 허용
@@ -1242,6 +1242,7 @@ if(V){
   onSnapshot(doc(db,'plans',V),s=>{
     if(!s.exists()||!s.data().req){btn.textContent='🔒 공유된 내용이 없습니다';root.classList.remove('vload');return;}
     const d=s.data();
+    d.req.info={home:'',area:'',type:'',period:'',way:'',budget:'',contact:''};   // 집 정보는 업체에 보이지 않음
     try{window.reqState.set(d.req)}catch(err){console.warn('요구사항 표시 문제',err)}
     root.classList.remove('vload');fit();
     window.reqLoadPhotos&&window.reqLoadPhotos();
