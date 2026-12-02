@@ -6,6 +6,12 @@
 <title>아델리움 3차 갈아타기 계획</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+// 업체용 보기: 링크 끝 #v=업체열쇠 → 요구사항 화면만, 보기 전용 (자금·인테리어 문서는 읽지 않음)
+window.VENDOR=(location.hash.match(/v=([A-Za-z0-9]{32,})/)||[])[1]||null;
+if(window.VENDOR&&/\/adelium-plan\//.test(location.pathname))location.replace('https://stjygdo.github.io/interior-req/'+location.hash);   // 업체용은 따로 떨어진 주소에서만 열림
+if(window.VENDOR)document.documentElement.classList.add('vendor','vload');
+</script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--muted:#6b7280;--line:#e5e7eb;--accent:#1f4e78;--accent2:#e8f0f8;--warn:#b42318;--ok:#067647;--hl:#fff7e0}
 *{box-sizing:border-box}
@@ -288,6 +294,19 @@ table.wtab{min-width:760px}
 #undoT span{overflow:hidden;text-overflow:ellipsis}
 #undoT button{border:0;background:#ffb36b;color:#3b2f2a;font:inherit;font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer;flex:none}
 #reqPrintView{display:none}
+/* ----- 업체용 보기 (보기 전용) ----- */
+.vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #reqZoneAdd,.vendor #reqLink,
+.vendor .add,.vendor .del,.vendor .mv,.vendor .mv2,.vendor .zmv,.vendor .padd,.vendor .ph .x,.vendor .nadd,.vendor .nrow .ok{display:none!important}
+.vendor #cloud{cursor:default}
+.vload #reqRight,.vload #zChips,.vload #hsLayer,.vload #reqSum{visibility:hidden}
+.vendor #p2 input,.vendor #p2 textarea,.vendor #p2 select{pointer-events:none;resize:none}
+.vendor #p2 input[type=text]:not([data-zn]),.vendor #p2 textarea{background:#fffdf8;border-color:var(--line)}
+.vendor .ritem{grid-template-columns:96px 1fr 2fr}
+.vendor .qrow{grid-template-columns:26px 1fr 1fr}
+.vendor .nrow{grid-template-columns:auto 1fr auto}
+.vendor .nrow .tag{cursor:default}
+.vendor #p2 select{appearance:none;-webkit-appearance:none;background-image:none}
+@media (max-width:640px){.vendor .ritem{grid-template-columns:86px 1fr}.vendor .ritem textarea{grid-column:1/-1}.vendor .qrow{grid-template-columns:26px 1fr}.vendor .qrow textarea.a{grid-column:2/3}}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
  body>*:not(#reqPrintView){display:none!important}
@@ -489,7 +508,7 @@ table.wtab{min-width:760px}
 <div class="panel" id="p2">
 <header>
 <h1>📋 인테리어 요구사항</h1>
-<p>업체 전달용 · 구역별로 적으면 자동 저장됩니다</p>
+<p id="p2sub">업체 전달용 · 구역별로 적으면 자동 저장됩니다</p>
 </header>
 <nav id="reqNav" style="display:none"></nav>
 <main class="reqmain">
@@ -864,7 +883,7 @@ render();
 
 </script>
 <script>
-(()=>{const sw=document.getElementById('sw'),tabs=[...document.querySelectorAll('.tabs button')],dots=[...document.querySelectorAll('.dots i')];
+(()=>{if(window.VENDOR)return;const sw=document.getElementById('sw'),tabs=[...document.querySelectorAll('.tabs button')],dots=[...document.querySelectorAll('.dots i')];
  const go=i=>sw.scrollTo({left:i*sw.clientWidth,behavior:'smooth'});
  const mark=()=>{const i=Math.round(sw.scrollLeft/sw.clientWidth);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));try{localStorage.setItem('adelium-tab',i)}catch(e){}};
  sw.addEventListener('scroll',()=>{clearTimeout(sw._t);sw._t=setTimeout(mark,60)});
@@ -910,7 +929,7 @@ function migrate(o){let ch=false;o.mig=o.mig||{};
  if(!o.mig.laundry){o.mig.laundry=1;ch=true;o.zones.forEach(z=>{if(z.name==='다용도실·세탁실')z.name='세탁실'});}
  return ch;}
 migrate(st);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{if(window.VENDOR)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const INFO=[['home','집 (단지·타입)'],['area','면적'],['type','구조'],['period','공사 희망 기간'],['way','진행 방식'],['budget','인테리어 예산'],['contact','연락처']];
 const pc=p=>(PRI.find(x=>x[0]===p)||PRI[2])[1];
@@ -940,7 +959,7 @@ function render(){
  PH.size&&st.zones.forEach(z=>(z.photos||[]).forEach(p=>showPhoto(p.id)));
 }
 function renderNotes(){
- const fd=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+ const fd=t=>{if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
  document.getElementById('nList').innerHTML=st.notes.map((n,k)=>`<div class="nrow ${n.done?'done':''}"><button type="button" class="tag ${n.t==='궁금'?'ask':'req'}" data-nt="${k}" title="눌러서 요청/궁금 바꾸기">${n.t==='궁금'?'❓ 궁금':'💡 요청'}</button>
   <textarea data-nx="${k}" rows="1">${esc(n.x)}</textarea><span class="dt">${fd(n.at)} <input type="checkbox" class="ok" data-nd="${k}" ${n.done?'checked':''} title="정리 끝"></span>
   <button class="del" type="button" data-ndel="${k}" title="삭제">×</button></div>`).join('')||'<p class="small">아직 메모가 없습니다.</p>';
@@ -951,7 +970,7 @@ function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();i
  st.notes.unshift({t:document.getElementById('nType').value.includes('궁금')?'궁금':'요청',x,at:Date.now(),done:false});ta.value='';grow(ta);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();ta.focus();}
 // 도면 위 방 위치 (도면 이미지 기준 %, 구역 이름에 이 낱말이 들어가면 연결)
 const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53],['실외기',16,31],['세탁',41,11]];
-let act;try{act=localStorage.getItem('adelium-req-act')}catch(e){}act=act||'r-home';
+let act;try{act=localStorage.getItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act')}catch(e){}act=act||'r-home';if(window.VENDOR&&act==='r-meas')act='r-home';
 function zoneHS(name){name=name||'';const h=HS.find(([k])=>name.includes(k));return h||null}
 // ===== 📏 실측 때 확인할 것 (간단 체크리스트) =====
 const MDEF=[['주방','냉장고장 안쪽 폭·높이·깊이'],['주방','식기세척기 하부장 폭·높이·깊이'],['주방','걸레받이 높이'],['주방','로니 히든스테이션 자리'],['주방','인덕션 자리·전용 전기'],['주방','사선 벽 길이'],['주방','급수·배수 위치'],['세탁실','크기, 급배수·콘센트 위치'],['실외기실','크기, 배관 경로'],['거실','TV 벽 폭·재질'],['거실','보이드 고창 크기'],['집 전체','분전반 용량 (사진)'],['집 전체','보일러·전열교환기 모델·위치 (사진)'],['집 전체','시스템에어컨 실내기 자리'],['집 전체','천장고'],['집 전체','창호(샷시) 상태'],['현관','중문 자리'],['작은방 1','다락 계단 위치·폭'],['욕실','배관·배수 위치, 타일 상태'],['옥탑','박공 천장 높이'],['테라스','방수 상태·배수구'],['테라스','방2 천장·대피공간 누수 흔적']].map(([z,t])=>({x:`${z} - ${t}`,ok:false}));
@@ -989,7 +1008,7 @@ function applyActive(){
  document.querySelectorAll('#reqRight .rsec,#reqRight .zone').forEach(el=>el.classList.toggle('on',el.id===act));
  P2.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show===act));
 }
-function show(id){act=id;try{localStorage.setItem('adelium-req-act',id)}catch(e){}applyActive();
+function show(id){act=id;try{localStorage.setItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act',id)}catch(e){}applyActive();
  const r=document.getElementById('reqRight'),L=document.getElementById('reqLeft'),narrow=innerWidth<=900;
  const top=r.getBoundingClientRect().top-P2.getBoundingClientRect().top+P2.scrollTop-(narrow?L.offsetHeight+6:12);
  if(narrow||P2.scrollTop>top)P2.scrollTo({top,behavior:'smooth'});
@@ -1102,6 +1121,7 @@ let key=null;
 const hk=location.hash.match(/k=([A-Za-z0-9]{32,})/);
 if(hk){key=hk[1];try{localStorage.setItem('adelium-key',key)}catch(e){}}
 else{try{key=localStorage.getItem('adelium-key')}catch(e){}}
+if(window.VENDOR)key=null;   // 업체용 보기에서는 부부 문서를 읽지도 저장하지도 않음
 const db=getFirestore(app),ref=key?doc(db,'plans',key):null;
 const btn=document.getElementById('cloud');
 const show=t=>{btn.textContent=t};
@@ -1171,7 +1191,7 @@ window.cloudSchedule=schedule;
 // ----- 업체용 링크 (req.html#v=열쇠): 업체 전달용 글과 같은 범위만 복사. 실측 체크리스트·체크한 메모는 빠짐
 function vendorPick(r){return{
   info:r.info||{},
-  notes:(r.notes||[]).filter(n=>!n.done&&String(n.x||'').trim()).map(n=>({t:n.t,x:n.x})).reverse(),
+  notes:(r.notes||[]).filter(n=>!n.done&&String(n.x||'').trim()).map(n=>({t:n.t,x:n.x,at:n.at||0})).reverse(),
   zones:(r.zones||[]).map(z=>({icon:z.icon,name:z.name,memo:z.memo||'',items:(z.items||[]).filter(x=>x.t||x.d).map(x=>({p:x.p,t:x.t,d:x.d})),photos:(z.photos||[]).map(p=>({id:p.id,cap:p.cap||''}))})),
   qs:(r.qs||[]).filter(x=>x.q).map(x=>({q:x.q,a:x.a||'',done:!!x.done}))};}
 async function syncVendor(req){
@@ -1190,12 +1210,44 @@ document.getElementById('reqLink').addEventListener('click',async e=>{
   if(!ref||!loaded){alert('비밀 링크로 들어와 서버에 연결된 뒤에 만들 수 있습니다.');return;}
   const isNew=!vkey;
   if(isNew){vkey=newKey();try{localStorage.setItem('adelium-vkey',vkey)}catch(err){}}
-  const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'req.html#v='+vkey;
+  const url='https://stjygdo.github.io/interior-req/#v='+vkey;
   try{await navigator.clipboard.writeText(url)}catch(err){const a=document.createElement('textarea');a.value=url;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}   // 누른 즉시 복사 (휴대폰은 늦게 복사하면 막힘)
   b.textContent='✅ 링크 복사함 · 카톡에 붙여넣기';setTimeout(()=>b.textContent=o,2500);
   if(isNew)save();else syncVendor(window.reqState.get()).catch(err=>console.warn('업체용 링크 갱신 실패',err.code||err));
 });
 load().then(()=>window.reqLoadPhotos&&window.reqLoadPhotos());
+</script>
+<script type="module">
+// 업체용 보기: plans/{업체열쇠}만 실시간으로 읽어서 요구사항 화면에 그대로 보여 줌 (저장 없음)
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { getFirestore, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+const V=window.VENDOR;
+if(V){
+  const db=getFirestore(getApps()[0]),btn=document.getElementById('cloud'),root=document.documentElement;
+  const hhmm=d=>d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  document.title='인테리어 요구사항 · 아델리움 3차';
+  document.getElementById('p2sub').textContent='아델리움 3차 E타입 · 도면의 방을 누르면 오른쪽에 요구사항이 열립니다 · 집주인이 고치면 바로 반영됩니다';
+  window.photoStore={ready:false,put:async()=>{throw new Error('읽기 전용')},del:async()=>{},
+    get:async id=>{const s=await getDoc(doc(db,'plans',V+'~ph~'+id));return s.exists()&&s.data().data||null;}};
+  // 보기 전용: 도면·목록 이동, 사진 크게 보기, 글 복사·인쇄만 허용
+  document.getElementById('p2').addEventListener('click',e=>{
+    if(e.target.closest('[data-show],#planFold,#reqCopy,#reqPrint,[data-zoom],#lightbox'))return;
+    if(e.target.closest('button,input,select,textarea,label')){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+  // 보이는 칸 높이를 내용에 맞춤 (숨겨져 있던 구역은 열 때 다시 맞춤)
+  const fit=()=>requestAnimationFrame(()=>document.querySelectorAll('#reqRight .on textarea').forEach(t=>{t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight+2)+'px'}));
+  document.getElementById('p2').addEventListener('click',e=>{if(e.target.closest('[data-show]'))fit()});
+  addEventListener('resize',fit);
+  btn.textContent='☁️ 불러오는 중…';
+  onSnapshot(doc(db,'plans',V),s=>{
+    if(!s.exists()||!s.data().req){btn.textContent='🔒 공유된 내용이 없습니다';root.classList.remove('vload');return;}
+    const d=s.data();
+    try{window.reqState.set(d.req)}catch(err){console.warn('요구사항 표시 문제',err)}
+    root.classList.remove('vload');fit();
+    window.reqLoadPhotos&&window.reqLoadPhotos();
+    btn.textContent='☁️ 최신 내용 · '+(d.updatedAt?hhmm(d.updatedAt.toDate())+' 수정':'');
+  },err=>{btn.textContent='🟡 연결 안 됨 ('+(err.code||'오류')+')';});
+}
 </script>
 </body>
 </html>
