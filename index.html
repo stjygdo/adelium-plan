@@ -499,7 +499,7 @@ table.wtab{min-width:760px}
 <div class="zchips" id="zChips"></div>
 <div class="reqbar">
 <div id="reqSum" class="reqsum"></div>
-<div class="reqbtns"><button type="button" class="rbtn" id="reqCopy">📋 업체 전달용 글 복사</button><button type="button" class="rbtn" id="reqPrint">🖨️ 인쇄 · PDF</button></div>
+<div class="reqbtns"><button type="button" class="rbtn" id="reqCopy">📋 업체 전달용 글 복사</button><button type="button" class="rbtn" id="reqPrint">🖨️ 인쇄 · PDF</button><button type="button" class="rbtn" id="reqLink">🔗 업체용 링크 복사</button></div>
 </div>
 </aside>
 <div class="reqright" id="reqRight">
@@ -1106,6 +1106,9 @@ const db=getFirestore(app),ref=key?doc(db,'plans',key):null;
 const btn=document.getElementById('cloud');
 const show=t=>{btn.textContent=t};
 let loaded=false,dirty=false,timer=null;
+// 업체용 링크: 요구사항 중 업체에 보여 줄 부분만 별도 문서 plans/{업체열쇠}에 복사 (업체는 자금·인테리어 문서 열쇠를 모름)
+let vkey=null;try{vkey=localStorage.getItem('adelium-vkey')}catch(e){}
+let vph=null;   // 업체 문서로 이미 복사한 사진 id 목록
 const hhmm=d=>d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 
 // 1) 접속하면 마지막 저장값 불러오기
@@ -1118,6 +1121,8 @@ async function load(){
     if(dirty){loaded=true;return save();}   // 불러오기 전에 이미 고쳤으면 고친 값을 저장
     if(snap.exists()){
       const d=snap.data();
+      if(d.vkey){vkey=d.vkey;try{localStorage.setItem('adelium-vkey',vkey)}catch(e){}}
+      const vMissing=!d.vkey&&!!vkey;   // 예전 화면이 저장하면서 열쇠가 빠졌으면 다시 넣음
       const safe=(f,n)=>{try{f()}catch(err){console.warn(n+' 불러오기 문제',err)}};
       let reqCh=false;if(d.req)safe(()=>{reqCh=window.reqState.set(d.req)},'요구사항');
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
@@ -1126,7 +1131,7 @@ async function load(){
       const st=window.mainState.get(),filled=st.fStart>0||st.flow.some(r=>!r.auto&&(Number(r.i)||Number(r.o)));
       if(!(d.main&&d.main.flow)&&filled){loaded=true;return save();}
       if(!d.req){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
-      if(reqCh){loaded=true;return save();}   // 새 구역(실외기실)을 한 번 추가했으면 서버에도 저장
+      if(reqCh||vMissing){loaded=true;return save();}   // 새 구역(실외기실)을 한 번 추가했으면 서버에도 저장
       show('☁️ 마지막 저장 '+(d.updatedAt?hhmm(d.updatedAt.toDate()):'')+' · 바꾸면 자동 저장');
       loaded=true;dirty=false;
     }else{   // 처음 쓰는 열쇠: 이 기기에 입력된 값이 있으면 서버에 올려 둠 (빈 값으로 덮어쓰지 않게)
@@ -1142,8 +1147,11 @@ function schedule(){dirty=true;if(!loaded||!ref)return;clearTimeout(timer);show(
 async function save(){
   try{
     show('💾 저장 중…');
-    await setDoc(ref,{main:window.mainState.get(),interior:window.interiorState.get(),req:window.reqState.get(),updatedAt:serverTimestamp()});
+    const o={main:window.mainState.get(),interior:window.interiorState.get(),req:window.reqState.get(),updatedAt:serverTimestamp()};
+    if(vkey)o.vkey=vkey;
+    await setDoc(ref,o);
     dirty=false;show('☁️ 모든 기기에 저장됨 · '+hhmm(new Date()));
+    syncVendor(o.req).catch(e=>console.warn('업체용 링크 갱신 실패',e.code||e));
   }catch(e){console.warn('저장 실패',e.code||e);show('🟡 저장 실패 ('+(e.code||'오류')+') · 눌러서 다시 시도');}
 }
 // 3) 버튼: 연결 안 됐으면 다시 불러오기, 저장 실패했으면 다시 저장
@@ -1160,6 +1168,33 @@ window.photoStore={
   del:async id=>{if(!ref)return;await setDoc(phRef(id),{data:'',deleted:true,at:serverTimestamp()});}
 };
 window.cloudSchedule=schedule;
+// ----- 업체용 링크 (req.html#v=열쇠): 업체 전달용 글과 같은 범위만 복사. 실측 체크리스트·체크한 메모는 빠짐
+function vendorPick(r){return{
+  info:r.info||{},
+  notes:(r.notes||[]).filter(n=>!n.done&&String(n.x||'').trim()).map(n=>({t:n.t,x:n.x})).reverse(),
+  zones:(r.zones||[]).map(z=>({icon:z.icon,name:z.name,memo:z.memo||'',items:(z.items||[]).filter(x=>x.t||x.d).map(x=>({p:x.p,t:x.t,d:x.d})),photos:(z.photos||[]).map(p=>({id:p.id,cap:p.cap||''}))})),
+  qs:(r.qs||[]).filter(x=>x.q).map(x=>({q:x.q,a:x.a||'',done:!!x.done}))};}
+async function syncVendor(req){
+  if(!vkey||!ref)return;
+  const vref=doc(db,'plans',vkey),data=vendorPick(req);
+  if(!vph){try{const s=await getDoc(vref);vph=(s.exists()&&s.data().ph)||[]}catch(e){vph=[]}}
+  for(const id of data.zones.flatMap(z=>z.photos.map(p=>p.id))){   // 새 사진만 업체 문서 쪽으로 복사
+    if(vph.includes(id))continue;
+    try{const s=await getDoc(phRef(id));const d=s.exists()&&s.data().data;if(d){await setDoc(doc(db,'plans',vkey+'~ph~'+id),{data:d,at:serverTimestamp()});vph.push(id);}}catch(e){}
+  }
+  await setDoc(vref,{req:data,ph:vph,updatedAt:serverTimestamp()});
+}
+function newKey(){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=crypto.getRandomValues(new Uint8Array(40));return[...b].map(x=>a[x%62]).join('');}
+document.getElementById('reqLink').addEventListener('click',async e=>{
+  const b=e.currentTarget,o='🔗 업체용 링크 복사';
+  if(!ref||!loaded){alert('비밀 링크로 들어와 서버에 연결된 뒤에 만들 수 있습니다.');return;}
+  const isNew=!vkey;
+  if(isNew){vkey=newKey();try{localStorage.setItem('adelium-vkey',vkey)}catch(err){}}
+  const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'req.html#v='+vkey;
+  try{await navigator.clipboard.writeText(url)}catch(err){const a=document.createElement('textarea');a.value=url;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}   // 누른 즉시 복사 (휴대폰은 늦게 복사하면 막힘)
+  b.textContent='✅ 링크 복사함 · 카톡에 붙여넣기';setTimeout(()=>b.textContent=o,2500);
+  if(isNew)save();else syncVendor(window.reqState.get()).catch(err=>console.warn('업체용 링크 갱신 실패',err.code||err));
+});
 load().then(()=>window.reqLoadPhotos&&window.reqLoadPhotos());
 </script>
 </body>
