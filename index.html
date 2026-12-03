@@ -969,7 +969,11 @@ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(
 const INFO=[['home','집 (단지·타입)'],['area','면적'],['type','구조'],['period','공사 희망 기간'],['way','진행 방식'],['budget','인테리어 예산'],['contact','연락처']];
 const pc=p=>(PRI.find(x=>x[0]===p)||PRI[2])[1];
 function grow(t){if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(t.closest('.ritem,.qrow')?24:40,t.scrollHeight+2)+'px'}
+// 구역 안 항목은 필수 → 희망 → 상담 순서 (같은 등급 안에서는 정해 둔 순서 그대로)
+const PRANK={'필수':0,'희망':1,'상담':2};
+function sortItems(z){const a=(z.items||[]).map((r,k)=>[r,k]);a.sort((x,y)=>((PRANK[x[0].p]??2)-(PRANK[y[0].p]??2))||(x[1]-y[1]));const ch=a.some((x,n)=>x[1]!==n);if(ch)z.items=a.map(x=>x[0]);return ch;}
 function render(){
+ if(st.zones.map(sortItems).some(Boolean))save();
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
  document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
  document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><span class="cnt" data-zc="${i}"></span></h2>
@@ -1068,7 +1072,7 @@ P2.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  else if(d.qq!=null){st.qs[+d.qq].q=el.value;grow(el)}
  else if(d.qa!=null){st.qs[+d.qa].a=el.value;grow(el)}
  else if(d.qd!=null){st.qs[+d.qd].done=el.checked;el.closest('.qrow').classList.toggle('done',el.checked);count()}
- else if(d.z!=null){const r=st.zones[+d.z].items[+d.j];r[d.f]=el.value;if(el.tagName==='TEXTAREA')grow(el);if(d.f==='p'){el.className=pc(el.value);count()}}
+ else if(d.z!=null){const r=st.zones[+d.z].items[+d.j];r[d.f]=el.value;if(el.tagName==='TEXTAREA')grow(el);if(d.f==='p'){el.className=pc(el.value);count();if(sortItems(st.zones[+d.z])){save();render();}}}
  else return;
  save();
 });
@@ -1078,7 +1082,7 @@ P2.addEventListener('click',e=>{const d=e.target.dataset;
  if(d.imv){const[i,j]=d.imv.split(':').map(Number),k=j+(+d.dir),a=st.zones[i].items;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-imv="${i}:${k}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.zmv!=null){const i=+d.zmv,k=i+(+d.dir),a=st.zones;if(k<0||k>=a.length)return;[a[i],a[k]]=[a[k],a[i]];save();render();show('rz'+k);P2.querySelector(`[data-zmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.qmv!=null){const j=+d.qmv,k=j+(+d.dir),a=st.qs;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-qmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
- if(d.radd!=null){st.zones[+d.radd].items.push(it('필수',''));save();render();const ins=P2.querySelectorAll(`#rz${d.radd} [data-f="t"]`);ins[ins.length-1]?.focus();}
+ if(d.radd!=null){const a=st.zones[+d.radd].items,k=a.filter(r=>r.p==='필수').length;a.splice(k,0,it('필수',''));save();render();P2.querySelectorAll(`#rz${d.radd} [data-f="t"]`)[k]?.focus();}
  else if(d.rdel){const[i,j]=d.rdel.split(':').map(Number);softDel(st.zones[i].items,j,()=>{save();render();},st.zones[i].items[j].t);}
  else if(e.target.id==='reqZoneAdd'){st.zones.push({icon:'📍',name:'새 구역',memo:'',items:[it('필수','')]});save();render();show('rz'+(st.zones.length-1));window.cloudSchedule&&window.cloudSchedule();}
  else if(e.target.closest('[data-show]'))show(e.target.closest('[data-show]').dataset.show);
