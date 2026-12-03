@@ -27,7 +27,8 @@ s = s.replace('getFirestore(getApps()[0])', 'getFirestore(initializeApp({apiKey:
 s = s.replace("if(window.VENDOR)document.documentElement.classList.add('vendor','vload');",
   "document.documentElement.classList.add('vendor','vload');\n"
   "if(!window.VENDOR)addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<p style=\"padding:40px 20px;text-align:center;font-size:16px\">🔒 받은 링크 전체로 들어와 주세요.</p>'});")
-s = re.sub(r'<title>.*?</title>', '<title>인테리어 요구사항</title>', s, count=1)
+s = re.sub(r'<title>.*?</title>', '<title>인테리어 체크리스트</title>', s, count=1)
+s = s.replace('<h1>📋 인테리어 요구사항</h1>', '<h1>📋 인테리어 체크리스트</h1>', 1)
 s = s.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"', 1)
 for bad in ['갈아타기', '자금 계획', '농성', 'mainState', 'interiorState']:
     if bad in s: print('주의: 남은 낱말', bad, s.count(bad))

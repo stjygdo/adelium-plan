@@ -1295,6 +1295,7 @@ if(V){
   const shared=r=>({zones:r.zones||[]});
   const BLANK={home:'',area:'',type:'',period:'',way:'',budget:'',contact:''};   // 집 정보는 업체 화면에 없음
   document.getElementById('p2sub').textContent='도면의 방을 누르면 오른쪽에 요구사항이 열립니다';
+  document.querySelector('#p2 header h1').textContent='📋 인테리어 체크리스트';document.title='인테리어 체크리스트';
   const phRef=id=>doc(db,'plans',V+'~ph~'+id);
   window.photoStore={ready:false,
     put:async()=>{throw new Error('보기 전용')},
