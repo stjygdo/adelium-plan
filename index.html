@@ -293,6 +293,36 @@ table.wtab{min-width:760px}
 #undoT.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #undoT span{overflow:hidden;text-overflow:ellipsis}
 #undoT button{border:0;background:#ffb36b;color:#3b2f2a;font:inherit;font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer;flex:none}
+/* ===== 요구사항 읽기 편하게: 글은 종이처럼, 칸은 누를 때만 상자로 ===== */
+#p2 .ritem{grid-template-columns:24px 76px 1fr 28px;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:12px 4px;border-bottom:1px solid #f1e9e2}
+#p2 .ritem:last-of-type{border-bottom:0}
+#p2 .ritem .mv2{grid-row:1/3;opacity:.35;transition:opacity .15s}
+#p2 .ritem:hover .mv2,#p2 .ritem:focus-within .mv2{opacity:1}
+#p2 .ritem select{grid-column:2;grid-row:1;appearance:none;-webkit-appearance:none;background-image:none;padding:4px 0;font-size:13px;border-width:0;margin-top:3px;cursor:pointer}
+#p2 .ritem input[data-f="t"]{grid-column:3;grid-row:1}
+#p2 .ritem textarea[data-f="d"]{grid-column:3;grid-row:2}
+#p2 .ritem .del{grid-column:4;grid-row:1;opacity:.35}
+#p2 .ritem:hover .del,#p2 .ritem:focus-within .del{opacity:1}
+#p2 .ritem input,#p2 .ritem textarea,#p2 .qrow textarea,#p2 .zmemo textarea{background:transparent;border:1px solid transparent;box-shadow:none;transition:background .15s,border-color .15s}
+#p2 .ritem input:hover,#p2 .ritem textarea:hover,#p2 .qrow textarea:hover,#p2 .zmemo textarea:hover{border-color:#f0e2d6}
+#p2 .ritem input:focus,#p2 .ritem textarea:focus,#p2 .qrow textarea:focus,#p2 .zmemo textarea:focus{background:#fffdf5;border-color:var(--accent);outline:0}
+#p2 .ritem input{font-size:16px;font-weight:700;color:var(--ink);padding:3px 8px}
+#p2 .ritem textarea{font-size:15px;line-height:1.65;color:#4a4540;min-height:28px;padding:2px 8px;resize:none}
+#p2 .ritem textarea:placeholder-shown{font-size:13px}
+#p2 ::placeholder{color:#c9bfb6}
+#p2 .zone h2{padding-bottom:10px;border-bottom:2px solid #ffe3d1;margin-bottom:6px}
+#p2 .zmemo textarea{background:#fffaf4;border-color:#f6e7da;font-size:15px;line-height:1.6}
+#p2 .qrow{padding:12px 4px;border-bottom:1px solid #f1e9e2}
+#p2 .qrow textarea{font-size:15px;line-height:1.6;resize:none}
+#p2 .qrow textarea.q{font-weight:700;color:var(--ink)}
+#p2 .qrow textarea.a{background:#f2faf6;border-color:#d9efe4}
+#p2 .qrow textarea.a:placeholder-shown{background:transparent;border-color:transparent}
+@media (max-width:640px){
+ #p2 .ritem{grid-template-columns:22px 62px 1fr 26px;column-gap:6px;padding:12px 0}
+ #p2 .ritem textarea[data-f="d"]{grid-column:2/4;grid-row:2}
+ #p2 .ritem input{font-size:15px}
+ #p2 .ritem textarea{font-size:14.5px}
+}
 #reqPrintView{display:none}
 /* ----- 업체용 화면: 집 정보·실측·링크 버튼만 숨김, 나머지는 부부용과 똑같이 고칠 수 있음 ----- */
 .vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #reqLink{display:none!important}
@@ -923,7 +953,7 @@ const save=()=>{if(window.VENDOR)return;try{localStorage.setItem(KEY,JSON.string
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const INFO=[['home','집 (단지·타입)'],['area','면적'],['type','구조'],['period','공사 희망 기간'],['way','진행 방식'],['budget','인테리어 예산'],['contact','연락처']];
 const pc=p=>(PRI.find(x=>x[0]===p)||PRI[2])[1];
-function grow(t){t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight+2)+'px'}
+function grow(t){if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(t.closest('.ritem')?28:40,t.scrollHeight+2)+'px'}
 function render(){
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
  document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
@@ -997,8 +1027,9 @@ function applyActive(){
  if(!document.getElementById(act))act=window.VENDOR?'rz0':'r-home';
  document.querySelectorAll('#reqRight .rsec,#reqRight .zone').forEach(el=>el.classList.toggle('on',el.id===act));
  P2.querySelectorAll('[data-show]').forEach(b=>b.classList.toggle('on',b.dataset.show===act));
+ document.querySelectorAll('#reqRight .on textarea').forEach(grow);
 }
-function show(id){act=id;try{localStorage.setItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act',id)}catch(e){}applyActive();
+function show(id){setTimeout(()=>document.querySelectorAll('#reqRight .on textarea').forEach(grow),0);act=id;try{localStorage.setItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act',id)}catch(e){}applyActive();
  const r=document.getElementById('reqRight'),L=document.getElementById('reqLeft'),narrow=innerWidth<=900;
  const top=r.getBoundingClientRect().top-P2.getBoundingClientRect().top+P2.scrollTop-(narrow?L.offsetHeight+6:12);
  if(narrow||P2.scrollTop>top)P2.scrollTo({top,behavior:'smooth'});
@@ -1251,7 +1282,7 @@ if(V){
     get:async id=>{const s=await getDoc(phRef(id));return s.exists()&&s.data().data||null;},
     del:async id=>{await setDoc(phRef(id),{data:'',deleted:true,at:serverTimestamp()});}};
   // 보이는 칸 높이를 내용에 맞춤 (숨겨져 있던 구역은 열 때 다시 맞춤)
-  const fit=()=>requestAnimationFrame(()=>document.querySelectorAll('#reqRight .on textarea').forEach(t=>{t.style.height='auto';t.style.height=Math.max(40,t.scrollHeight+2)+'px'}));
+  const fit=()=>requestAnimationFrame(()=>document.querySelectorAll('#reqRight .on textarea').forEach(t=>{t.style.height='0px';t.style.height=Math.max(t.closest('.ritem')?28:40,t.scrollHeight+2)+'px'}));
   P2.addEventListener('click',e=>{if(e.target.closest('[data-show]'))fit()});
   addEventListener('resize',fit);
   // 저장: 바꾸면 1.5초 뒤 (사진 목록은 그대로 두고 요구사항만)
