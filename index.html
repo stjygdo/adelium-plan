@@ -331,7 +331,7 @@ table.wtab{min-width:760px}
 }
 #reqPrintView{display:none}
 /* ----- 업체용 화면: 집 정보·실측·링크 버튼만 숨김, 나머지는 부부용과 똑같이 고칠 수 있음 ----- */
-.vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #reqLink,.vendor #reqCopy,.vendor #reqPrint,.vendor .reqbtns{display:none!important}
+.vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #r-notes,.vendor [data-show="r-notes"],.vendor #r-qs,.vendor [data-show="r-qs"],.vendor #reqLink,.vendor #reqCopy,.vendor #reqPrint,.vendor .reqbtns{display:none!important}
 .vload #reqRight,.vload #zChips,.vload #hsLayer,.vload #reqSum{visibility:hidden}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -996,7 +996,7 @@ function addNote(){const ta=document.getElementById('nText'),x=ta.value.trim();i
  st.notes.unshift({t:document.getElementById('nType').value.includes('궁금')?'궁금':'요청',x,at:Date.now(),done:false});ta.value='';grow(ta);save();renderNotes();window.cloudSchedule&&window.cloudSchedule();ta.focus();}
 // 도면 위 방 위치 (도면 이미지 기준 %, 구역 이름에 이 낱말이 들어가면 연결)
 const HS=[['안방 욕실',69,61],['공용 욕실',80,22],['안방',54,78],['거실',38,27],['주방',54,18],['작은방 1',23,46],['작은방 2',38,61],['현관',86,53],['실외기',16,31],['세탁',41,11]];
-let act;try{act=localStorage.getItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act')}catch(e){}act=act||'r-home';if(window.VENDOR&&(act==='r-meas'||act==='r-home'))act='rz0';
+let act;try{act=localStorage.getItem(window.VENDOR?'adelium-req-act-v':'adelium-req-act')}catch(e){}act=act||'r-home';if(window.VENDOR&&/^r-(meas|home|notes|qs)$/.test(act))act='rz0';
 function zoneHS(name){name=name||'';const h=HS.find(([k])=>name.includes(k));return h||null}
 // ===== 📏 실측 때 확인할 것 (간단 체크리스트) =====
 const MDEF=[['주방','냉장고장 안쪽 폭·높이·깊이'],['주방','식기세척기 하부장 폭·높이·깊이'],['주방','걸레받이 높이'],['주방','로니 히든스테이션 자리'],['주방','인덕션 자리·전용 전기'],['주방','사선 벽 길이'],['주방','급수·배수 위치'],['세탁실','크기, 급배수·콘센트 위치'],['실외기실','크기, 배관 경로'],['거실','TV 벽 폭·재질'],['거실','보이드 고창 크기'],['집 전체','분전반 용량 (사진)'],['집 전체','보일러·전열교환기 모델·위치 (사진)'],['집 전체','시스템에어컨 실내기 자리'],['집 전체','천장고'],['집 전체','창호(샷시) 상태'],['현관','중문 자리'],['작은방 1','다락 계단 위치·폭'],['욕실','배관·배수 위치, 타일 상태'],['옥탑','박공 천장 높이'],['테라스','방수 상태·배수구'],['테라스','방2 천장·대피공간 누수 흔적']].map(([z,t])=>({x:`${z} - ${t}`,ok:false}));
@@ -1221,9 +1221,9 @@ window.photoStore={
 };
 window.cloudSchedule=schedule;
 // ----- 업체와 함께 쓰는 요구사항: plans/{업체열쇠} 문서 하나를 부부·업체가 같이 읽고 고침 (양방향, 실시간)
-// 함께 쓰는 것: 구역(항목·사진·메모), 생각나는 대로 메모, 물어볼 것. 집 정보·실측 체크리스트·자금·인테리어는 부부 문서에만 있음
+// 함께 쓰는 것: 구역(항목·사진·구역 메모)만. 집 정보·실측·생각나는 대로 메모·물어볼 것·자금·인테리어는 부부 문서에만 있음
 const SID=Math.random().toString(36).slice(2);   // 이 화면 표시 (내가 저장한 것은 다시 적용하지 않음)
-const shared=r=>({zones:r.zones||[],notes:r.notes||[],qs:r.qs||[]});
+const shared=r=>({zones:r.zones||[]});
 let sReady=false,sUnsub=null,sPending=null;
 const P2=document.getElementById('p2');
 const typing=()=>P2.contains(document.activeElement)&&document.activeElement.matches('input,textarea');
@@ -1279,7 +1279,7 @@ if(V){
   const db=getFirestore(getApps()[0]),btn=document.getElementById('cloud'),root=document.documentElement,P2=document.getElementById('p2');
   const ref=doc(db,'plans',V),SID=Math.random().toString(36).slice(2);
   const hhmm=d=>d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const shared=r=>({zones:r.zones||[],notes:r.notes||[],qs:r.qs||[]});
+  const shared=r=>({zones:r.zones||[]});
   const BLANK={home:'',area:'',type:'',period:'',way:'',budget:'',contact:''};   // 집 정보는 업체 화면에 없음
   document.getElementById('p2sub').textContent='도면의 방을 누르면 오른쪽에 요구사항이 열립니다';
   const phRef=id=>doc(db,'plans',V+'~ph~'+id);
@@ -1296,7 +1296,7 @@ if(V){
   async function save(){
     if(!ready||!v2)return;
     try{btn.textContent='💾 저장 중…';
-      await setDoc(ref,{req:shared(window.reqState.get()),v2:true,by:SID,updatedAt:serverTimestamp()},{merge:true});
+      await setDoc(ref,{req:shared(window.reqState.get()),v2:true,by:SID,updatedAt:serverTimestamp()},{mergeFields:['req','v2','by','updatedAt']});
       dirty=false;btn.textContent='☁️ 저장됨 · '+hhmm(new Date());
     }catch(e){btn.textContent='🟡 저장 실패 ('+(e.code||'오류')+') · 눌러서 다시 시도';}
   }
