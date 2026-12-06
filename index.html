@@ -59,7 +59,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .tabs{flex:none;display:flex;background:#163a5a;padding:6px 8px 0;gap:4px}
 .tabs button{flex:1;border:0;background:transparent;color:#cfdbe8;font:inherit;font-size:15px;font-weight:500;padding:10px 6px;border-radius:10px 10px 0 0;cursor:pointer}
 .tabs button.on{background:var(--accent);color:#fff;font-weight:700}
-@media (max-width:480px){.tabs .tlong{display:none}}
+@media (max-width:480px){.tabs .tlong{display:none}.tabs button{font-size:13.5px;padding:9px 2px;white-space:nowrap}}
 .swiper{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .swiper::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;width:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
@@ -330,6 +330,24 @@ table.wtab{min-width:760px}
  #p2 .ritem .mv2{display:none}
  #p2 .ritem:focus-within .mv2{display:flex;flex-direction:row;grid-column:1;grid-row:3;opacity:1}
 }
+/* ===== 메모장 ===== */
+#pm main{max-width:760px}
+.madd{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.madd textarea{width:100%;min-height:64px;padding:12px;border-radius:12px;font:inherit;font-size:16px;line-height:1.5;resize:vertical;background:var(--hl);border:1px solid #f3dca0}
+.madd .rbtn{margin:0;height:64px;padding:0 20px}
+.mtools{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+.mtools input{flex:1;max-width:260px;background:#fff;padding:7px 10px;font-size:14px}
+.mtools span{font-size:12px;color:var(--muted);margin-left:auto}
+.mcard{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;margin-bottom:8px}
+.mcard.pin{border-color:#ffc9a8;background:#fff6ee}
+.mcard textarea{grid-column:1/-1;width:100%;border:1px solid transparent;background:transparent;font:inherit;font-size:15.5px;line-height:1.55;resize:none;padding:2px 4px;border-radius:8px;color:var(--ink)}
+.mcard textarea:focus{background:#fff;border-color:var(--accent);outline:0}
+.mcard .mt{font-size:12px;color:var(--muted);align-self:center}
+.mcard .mb{display:flex;gap:2px;align-items:center}
+.mcard .mb button{border:0;background:none;cursor:pointer;font-size:15px;padding:2px 6px;color:#b8aea6}
+.mcard .mb button[data-mpin]{filter:grayscale(1);opacity:.35}.mcard .mb button.on{filter:none;opacity:1}
+.mempty{color:var(--muted);font-size:14px;text-align:center;padding:24px 0}
+@media (max-width:640px){.madd{grid-template-columns:1fr}.madd .rbtn{height:42px}}
 #reqPrintView{display:none}
 /* ----- 업체용 화면: 집 정보·실측·링크 버튼만 숨김, 나머지는 부부용과 똑같이 고칠 수 있음 ----- */
 .vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #r-notes,.vendor [data-show="r-notes"],.vendor #r-qs,.vendor [data-show="r-qs"],.vendor #reqLink,.vendor #reqCopy,.vendor #reqPrint,.vendor .reqbtns,.vendor #reqSum,.vendor .reqbar{display:none!important}
@@ -361,8 +379,21 @@ table.wtab{min-width:760px}
 </style>
 </head>
 <body>
-<div class="tabs"><button class="on">💰 자금 계획</button><button>🛠️ 인테리어</button><button>📋 <span class="tlong">인테리어 </span>체크리스트</button></div>
+<div class="tabs"><button>📝 메모<span class="tlong">장</span></button><button class="on">💰 자금<span class="tlong"> 계획</span></button><button>🛠️ 인테리어</button><button>📋 <span class="tlong">인테리어 </span>체크리스트</button></div>
 <div class="swiper" id="sw">
+<div class="panel" id="pm">
+<header>
+<h1>📝 메모장</h1>
+<p>생각나는 대로 적어 두세요 · 자동 저장되고 아내 휴대폰에도 똑같이 보입니다</p>
+</header>
+<main>
+<section>
+<div class="madd"><textarea id="mNew" rows="2" placeholder="떠오르는 생각을 적고 Enter (줄바꿈은 Shift+Enter)"></textarea><button type="button" class="rbtn" id="mAdd">추가</button></div>
+<div class="mtools"><input type="text" id="mFind" placeholder="🔍 메모 찾기"><span id="mInfo"></span></div>
+<div id="memoList"></div>
+</section>
+</main>
+</div>
 <div class="panel" id="p0">
 <header>
 <h1>✨ 아델리움 3차 갈아타기 자금 계획 ✨</h1>
@@ -587,7 +618,7 @@ table.wtab{min-width:760px}
 </div>
 </div>
 <button id="cloud" type="button">☁️ 연결 중…</button>
-<div class="dots"><i class="on"></i><i></i><i></i></div>
+<div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
 <script>
 // 삭제하면 바로 지우고 아래에 '되돌리기'를 6초 동안 보여 줌 (확인 문구 없이)
 window.softDel=(arr,i,redo,label,final)=>{
@@ -622,7 +653,7 @@ $('#todoBody').innerHTML=todos.map((t,i)=>`<tr id="tr${i}"><td><input type="chec
 
 function applyInterior(intT){[['int',intT]].forEach(([k,v])=>{const el=document.querySelector(`[data-k="${k}"]`),h=document.querySelector('#h_'+k);
  if(v==null){if(el.readOnly){el.readOnly=false;el.style.background='';h.textContent='';}return;}
- el.value=Math.round(v).toLocaleString('ko-KR');el.readOnly=true;el.style.background='#f3efe9';h.innerHTML='<a href="#" class="go" data-go="1">인테리어</a>에서 자동 반영';});
+ el.value=Math.round(v).toLocaleString('ko-KR');el.readOnly=true;el.style.background='#f3efe9';h.innerHTML='<a href="#" class="go" data-go="2">인테리어</a>에서 자동 반영';});
  if(typeof calc==='function')calc();}
 
 // ===== 날짜별 돈 흐름 =====
@@ -919,15 +950,42 @@ render();
 
 </script>
 <script>
+// ===== 📝 메모장 (memoState): 최신 메모가 위, 📌 고정 메모는 맨 위 =====
+(()=>{if(window.VENDOR)return;
+const KEY='adelium-memo',L=document.getElementById('memoList'),N=document.getElementById('mNew'),F=document.getElementById('mFind');
+let st=[];try{st=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};window.cloudSchedule&&window.cloudSchedule();};
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fd=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const grow=t=>{t.style.height='0px';t.style.height=Math.max(28,t.scrollHeight+2)+'px'};
+function render(){
+  const q=F.value.trim();const idx=st.map((m,i)=>i).filter(i=>!q||st[i].x.includes(q)).sort((a,b)=>(!!st[b].pin-!!st[a].pin)||(st[b].at-st[a].at));
+  L.innerHTML=idx.map(i=>{const m=st[i];return `<div class="mcard ${m.pin?'pin':''}"><span class="mt">${fd(m.at)}${m.ed&&m.ed!==m.at?' · 수정 '+fd(m.ed):''}</span><span class="mb"><button type="button" data-mpin="${i}" class="${m.pin?'on':''}" title="맨 위에 고정">📌</button><button type="button" data-mdel="${i}" title="삭제">×</button></span><textarea data-mx="${i}" rows="1">${esc(m.x)}</textarea></div>`}).join('')||`<p class="mempty">${q?'찾는 메모가 없습니다.':'아직 메모가 없습니다. 위 칸에 적어 보세요.'}</p>`;
+  L.querySelectorAll('textarea').forEach(grow);
+  document.getElementById('mInfo').textContent=st.length?`메모 ${st.length}개`:'';
+}
+function add(){const x=N.value.trim();if(!x)return;const t=Date.now();st.push({x,at:t,ed:t,pin:false});N.value='';save();render();N.focus();}
+document.getElementById('mAdd').addEventListener('click',add);
+N.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}});
+F.addEventListener('input',render);
+L.addEventListener('input',e=>{const d=e.target.dataset;if(d.mx==null)return;const m=st[+d.mx];m.x=e.target.value;m.ed=Date.now();grow(e.target);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
+L.addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.mpin!=null){st[+d.mpin].pin=!st[+d.mpin].pin;save();render();}
+  else if(d.mdel!=null){const i=+d.mdel;window.softDel(st,i,()=>{save();render();},st[i].x);}});
+window.memoState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o.filter(m=>m&&typeof m.x==='string');try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
+render();
+})();
+</script>
+<script>
 (()=>{if(window.VENDOR)return;const sw=document.getElementById('sw'),tabs=[...document.querySelectorAll('.tabs button')],dots=[...document.querySelectorAll('.dots i')];
  const go=i=>sw.scrollTo({left:i*sw.clientWidth,behavior:'smooth'});
- const mark=()=>{const i=Math.round(sw.scrollLeft/sw.clientWidth);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));try{localStorage.setItem('adelium-tab',i)}catch(e){}};
+ const mark=()=>{const i=Math.round(sw.scrollLeft/sw.clientWidth);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));try{localStorage.setItem('adelium-tab2',i)}catch(e){}};
  sw.addEventListener('scroll',()=>{clearTimeout(sw._t);sw._t=setTimeout(mark,60)});
  tabs.forEach((t,i)=>t.addEventListener('click',()=>go(i)));
  document.addEventListener('click',e=>{const g=e.target.closest('.go');if(g){e.preventDefault();go(+g.dataset.go)}});
  document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const cur=tabs.findIndex(t=>t.classList.contains('on'));if(e.key==='ArrowRight')go(Math.min(tabs.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
  window.addEventListener('resize',()=>{const i=tabs.findIndex(t=>t.classList.contains('on'));sw.scrollLeft=i*sw.clientWidth});
- let s=0;try{s=+localStorage.getItem('adelium-tab')||0}catch(e){}sw.scrollLeft=s*sw.clientWidth;mark();
+ let s=1;try{const v=localStorage.getItem('adelium-tab2');if(v!==null)s=+v||0;else{const o=localStorage.getItem('adelium-tab');if(o!==null)s=(+o||0)+1;}}catch(e){}sw.scrollLeft=s*sw.clientWidth;mark();
 })();
 </script>
 <script>
@@ -1186,12 +1244,13 @@ async function load(){
       const vMissing=!d.vkey&&!!vkey;   // 예전 화면이 저장하면서 열쇠가 빠졌으면 다시 넣음
       const safe=(f,n)=>{try{f()}catch(err){console.warn(n+' 불러오기 문제',err)}};
       let reqCh=false;if(d.req)safe(()=>{reqCh=window.reqState.set(d.req)},'요구사항');
+      if(d.memo)safe(()=>window.memoState.set(d.memo),'메모장');
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
       safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
       const st=window.mainState.get(),filled=st.fStart>0||st.flow.some(r=>!r.auto&&(Number(r.i)||Number(r.o)));
       if(!(d.main&&d.main.flow)&&filled){loaded=true;return save();}
-      if(!d.req){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
+      if(!d.req||(!d.memo&&window.memoState&&window.memoState.get().length)){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
       if(reqCh||vMissing){loaded=true;return save();}   // 새 구역(실외기실)을 한 번 추가했으면 서버에도 저장
       show('☁️ 마지막 저장 '+(d.updatedAt?hhmm(d.updatedAt.toDate()):'')+' · 바꾸면 자동 저장');
       loaded=true;dirty=false;
@@ -1209,6 +1268,7 @@ async function save(){
   try{
     show('💾 저장 중…');
     const o={main:window.mainState.get(),interior:window.interiorState.get(),req:window.reqState.get(),updatedAt:serverTimestamp()};
+    if(window.memoState)o.memo=window.memoState.get();
     if(vkey)o.vkey=vkey;
     await setDoc(ref,o);
     dirty=false;show('☁️ 모든 기기에 저장됨 · '+hhmm(new Date()));
