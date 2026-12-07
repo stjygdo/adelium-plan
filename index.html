@@ -381,10 +381,47 @@ table.wtab{min-width:760px}
  #reqPrintView .pimgs figure{margin:0;width:31%;font-size:10px;text-align:center}
  #reqPrintView .pimgs img{width:100%;max-width:none;margin:0;aspect-ratio:4/3;object-fit:cover}
 }
+/* 📡 스마트홈 */
+.sbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sflt{display:flex;flex-wrap:wrap;gap:6px}
+.sflt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.sflt button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.sbud{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.sbud input{width:130px;padding:6px 9px;text-align:right}
+.scat{margin-top:18px}
+.scat h2{display:flex;align-items:baseline;gap:8px;font-size:17px;margin:0 0 8px}
+.scat h2 small{font-size:12px;font-weight:500;color:var(--muted);margin-left:auto}
+.scard{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;margin-bottom:8px}
+.scard.need{border-color:#ffd59a;background:#fffaf0}
+.scard.ok{background:#f6f4f1}
+.scard.ok .sn{text-decoration:line-through;color:var(--muted)}
+.scard .sck{width:20px;height:20px;margin:6px 0 0;accent-color:var(--ok);cursor:pointer;grid-row:span 3}
+.scard input,.scard select,.scard textarea{font:inherit;border:1px solid transparent;background:transparent;border-radius:7px;padding:3px 6px;color:var(--ink)}
+.scard input:hover,.scard textarea:hover,.scard select:hover{border-color:#f0e2d6}
+.scard input:focus,.scard textarea:focus,.scard select:focus{background:#fff;border-color:var(--accent);outline:0}
+.sr1{display:flex;gap:6px;align-items:center;min-width:0}
+.sr1 .sn{flex:1;min-width:0;font-size:15.5px;font-weight:700;width:auto}
+.sr1 select{width:auto;font-size:12px;font-weight:600;border-radius:999px;padding:3px 8px;cursor:pointer}
+.sr1 select.p0{background:#ffe9e2;color:#c2410c}.sr1 select.p1{background:#e8f3ff;color:#1d5fa8}.sr1 select.p2{background:#f1f1f1;color:#6b6b6b}
+.sneed{border:1px dashed #e0c48a;background:#fff;color:#b07a1a;border-radius:999px;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer;white-space:nowrap;opacity:.55}
+.sneed.on{opacity:1;background:#fff1cc;border-style:solid;font-weight:700}
+.sdel{border:0;background:none;color:#b8aea6;font-size:17px;cursor:pointer;padding:0 4px}
+.sr2{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.sr2 label{display:flex;align-items:center;gap:2px}
+.sr2 input{font-size:13.5px;width:auto}
+.sr2 .sw{width:140px}.sr2 .sq{width:44px;text-align:right}.sr2 .sa{width:100px;text-align:right}
+.sr2 .ssum{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.sr2 .sl{width:170px}
+.sr2 a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+.scard textarea.sm{width:100%;resize:none;font-size:14px;line-height:1.45;color:#4a4450}
+.scard textarea.sm:placeholder-shown{font-size:13px}
+.sempty{color:var(--muted);font-size:13px;padding:4px 2px}
+@media (max-width:640px){.sr1{flex-wrap:wrap}.sr1 .sn{flex:1 1 100%}.sr1 .sdel{margin-left:auto}.sr2{gap:0 10px}.sr2 label:has(.sw){flex:1 1 100%}.sr2 .sw{flex:1;width:auto}.sr2 input{padding:2px 5px}.sr2 .sq{width:36px}.sr2 .sa{width:84px}.sr2 label:has(.sl){flex:1 1 100%}.sr2 .sl{flex:1;width:auto}.sbud{width:100%;justify-content:flex-end}.scard{padding:9px 10px;gap:2px 8px}}
+@media (max-width:480px){.tabs{gap:2px;padding-left:4px;padding-right:4px}.tabs button{font-size:12.5px;padding:9px 1px;letter-spacing:-.3px}}
 </style>
 </head>
 <body>
-<div class="tabs"><button>📝 메모<span class="tlong">장</span></button><button class="on">💰 자금<span class="tlong"> 계획</span></button><button>🛠️ 인테리어</button><button>📋 <span class="tlong">인테리어 </span>체크리스트</button></div>
+<div class="tabs"><button>📝 메모<span class="tlong">장</span></button><button>📡 스마트홈</button><button class="on">💰 자금<span class="tlong"> 계획</span></button><button>🛠️ 인테리어</button><button>📋 <span class="tlong">인테리어 </span>체크리스트</button></div>
 <div class="swiper" id="sw">
 <div class="panel" id="pm">
 <header>
@@ -396,6 +433,19 @@ table.wtab{min-width:760px}
 <div class="madd"><textarea id="mNew" rows="2" placeholder="떠오르는 생각을 적고 Enter (줄바꿈은 Shift+Enter)"></textarea><button type="button" class="rbtn" id="mAdd">추가</button></div>
 <div class="mtools"><input type="text" id="mFind" placeholder="🔍 메모 찾기"><span id="mInfo"></span></div>
 <div id="memoList"></div>
+</section>
+</main>
+</div>
+<div class="panel" id="ps">
+<header>
+<h1>📡 스마트홈 구축</h1>
+<p>사야 할 IoT 기기 목록 · 스마트싱스 앱 하나로 제어 · 자동 저장되고 아내 휴대폰에도 똑같이 보입니다</p>
+</header>
+<main>
+<div class="kpis" id="sKpi"></div>
+<section>
+<div class="sbar"><div class="sflt" id="sFlt"></div><label class="sbud">💰 총예산 <input type="text" id="sBud" inputmode="numeric" placeholder="예: 3,000,000"></label></div>
+<div id="sList"></div>
 </section>
 </main>
 </div>
@@ -623,7 +673,7 @@ table.wtab{min-width:760px}
 </div>
 </div>
 <button id="cloud" type="button">☁️ 연결 중…</button>
-<div class="dots"><i></i><i class="on"></i><i></i><i></i></div>
+<div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
 <script>
 // 삭제하면 바로 지우고 아래에 '되돌리기'를 6초 동안 보여 줌 (확인 문구 없이)
 window.softDel=(arr,i,redo,label,final)=>{
@@ -658,7 +708,7 @@ $('#todoBody').innerHTML=todos.map((t,i)=>`<tr id="tr${i}"><td><input type="chec
 
 function applyInterior(intT){[['int',intT]].forEach(([k,v])=>{const el=document.querySelector(`[data-k="${k}"]`),h=document.querySelector('#h_'+k);
  if(v==null){if(el.readOnly){el.readOnly=false;el.style.background='';h.textContent='';}return;}
- el.value=Math.round(v).toLocaleString('ko-KR');el.readOnly=true;el.style.background='#f3efe9';h.innerHTML='<a href="#" class="go" data-go="2">인테리어</a>에서 자동 반영';});
+ el.value=Math.round(v).toLocaleString('ko-KR');el.readOnly=true;el.style.background='#f3efe9';h.innerHTML='<a href="#" class="go" data-go="3">인테리어</a>에서 자동 반영';});
  if(typeof calc==='function')calc();}
 
 // ===== 날짜별 돈 흐름 =====
@@ -983,15 +1033,92 @@ render();
 })();
 </script>
 <script>
+// ===== 📡 스마트홈 구축 (iotState): 분류별 구매 목록 =====
+(()=>{if(window.VENDOR)return;
+const KEY='adelium-iot',L=document.getElementById('sList'),K=document.getElementById('sKpi'),FL=document.getElementById('sFlt'),B=document.getElementById('sBud');
+const CATS=[['net','🌐','허브·네트워크'],['sw','💡','스위치·조명'],['heat','🔥','난방·환기'],['cur','🪟','커튼·블라인드'],['sec','🛡️','센서·보안'],['etc','📦','가전·기타']];
+const PR=['시공 전','입주 직후','나중에'];
+const I=(c,n,w,q,p,m,need)=>({c,n,w:w||'',q:q||'',a:'',p:p||'시공 전',l:'',m:m||'',ok:false,need:!!need});
+const DEF={bud:0,items:[
+ I('net','ThingsOne 스마트 홈 허브 V4','단자함 (이더넷)',1,'시공 전','스마트싱스 허브. MC200ST·시하스 스위치 지원 확인 후 확정 (안 되면 스마트싱스 스테이션)',true),
+ I('net','TP-Link Archer BE5100 공유기','단자함',1,'입주 직후','LAN 3포트, EasyMesh'),
+ I('net','메시 Wi-Fi (Deco BE25 등)','거실·안방',2,'입주 직후','같은 모델 메시 또는 Deco BE25(공유기는 AP 모드). 거실-단자함 랜선 2가닥 = 유선 백홀',true),
+ I('net','스위칭 허브','단자함',1,'입주 직후','유선 백홀·허브 연결용'),
+ I('sw','아카라 스위치 H1 Pro (중성선)','거실 메인',1,'시공 전','스마트싱스 직결 목록에 있음 → M3 브리지 불필요'),
+ I('sw','시하스 스마트 스위치 (중성선 모델)','거실 외 모든 방','','시공 전','가성비, 국내 규격, 스마트싱스 직결. 방별 구 수 세어서 수량 적기'),
+ I('sw','아카라 디머 컨트롤러 T1 (0-10V)','거실 라인조명',1,'시공 전','라인조명 밝기·색온도 조절'),
+ I('sw','0-10V 디밍 SMPS','거실 라인조명','','시공 전','조명 업체와 용량·개수 확인',true),
+ I('heat','하니웰(레지디오) MC200ST 밸브 제어기','각방 난방',1,'시공 전','V4 지원, 방별 온도 설정, 나비엔 보일러 호환 확인 (레지디오 A/S 1544-0418)',true),
+ I('heat','나비엔 보일러 조절기 (스마트싱스 지원)','거실',1,'시공 전','스마트싱스 지원 모델인지 확인',true),
+ I('heat','나비엔 전열교환기 (환기청정기)','',1,'시공 전','스마트싱스 지원 모델인지 확인',true),
+ I('cur','전동 커튼 레일 + 모터','거실',1,'시공 전','커튼박스 안 상시전원 콘센트 미리 설치'),
+ I('cur','전동 블라인드','복층 높은 창','','나중에','필요하면. 콘센트만 미리 설치',true)
+]};
+let st;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!st||!Array.isArray(st.items))st=structuredClone(DEF);
+let flt='all';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};window.cloudSchedule&&window.cloudSchedule();};
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const num=v=>Number(String(v??'').replace(/[^0-9]/g,''))||0;
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const cm=v=>{const n=num(v);return n?n.toLocaleString('ko-KR'):''};
+const amt=r=>num(r.a)*(num(r.q)||1);
+const grow=t=>{if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(26,t.scrollHeight+2)+'px'};
+const pass=r=>flt==='all'||(flt==='need'?r.need:flt==='todo'?!r.ok:r.p===flt);
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:(u&&/^[\w.-]+\.[a-z]{2,}/i.test(u)?'https://'+u:'');
+function kpi(){
+  const all=st.items,tot=all.reduce((s,r)=>s+amt(r),0),done=all.filter(r=>r.ok),paid=done.reduce((s,r)=>s+amt(r),0),need=all.filter(r=>r.need).length,bud=num(st.bud);
+  const noPrice=all.filter(r=>!num(r.a)).length;
+  K.innerHTML=`<div class="kpi main"><div class="l">예상 합계</div><div class="v">${won(tot)}</div><div class="s">${bud?(bud>=tot?`예산보다 ${won(bud-tot)} 적음`:`⚠️ 예산보다 ${won(tot-bud)} 많음`):'총예산을 적으면 비교해 드립니다'}${noPrice?` · 가격 미입력 ${noPrice}개`:''}</div></div>
+<div class="kpi"><div class="l">구매 완료</div><div class="v">${won(paid)}</div><div class="s">${done.length}개 샀음</div></div>
+<div class="kpi"><div class="l">남은 금액</div><div class="v">${won(tot-paid)}</div><div class="s">${all.length-done.length}개 남음</div></div>
+<div class="kpi"><div class="l">진행률</div><div class="v">${all.length?Math.round(done.length/all.length*100):0}%</div><div class="s">${need?`❓ 확인 필요 ${need}개`:'확인할 것 없음'}</div></div>`;
+  CATS.forEach(([c])=>{const h=L.querySelector(`[data-ctot="${c}"]`);if(!h)return;const its=st.items.filter(r=>r.c===c);h.textContent=its.length?`${its.filter(r=>r.ok).length}/${its.length} · ${won(its.reduce((s,r)=>s+amt(r),0))}`:'';});
+}
+function render(){
+  const cnt={all:st.items.length,todo:st.items.filter(r=>!r.ok).length,need:st.items.filter(r=>r.need).length};PR.forEach(p=>cnt[p]=st.items.filter(r=>r.p===p).length);
+  FL.innerHTML=[['all','전체'],['todo','안 산 것'],...PR.map(p=>[p,p]),['need','❓ 확인 필요']].map(([k,t])=>`<button type="button" data-sflt="${k}" class="${flt===k?'on':''}">${t} ${cnt[k]}</button>`).join('');
+  if(document.activeElement!==B)B.value=cm(st.bud);
+  L.innerHTML=CATS.map(([c,ic,nm])=>{
+    const idx=st.items.map((r,i)=>i).filter(i=>st.items[i].c===c&&pass(st.items[i])).sort((a,b)=>(st.items[a].ok-st.items[b].ok)||(a-b));
+    if(!idx.length&&flt!=='all')return'';
+    return `<div class="scat"><h2>${ic} ${nm}<small data-ctot="${c}"></small></h2>${idx.map(i=>{const r=st.items[i],u=safeUrl(r.l),pi=PR.indexOf(r.p);return `<div class="scard ${r.ok?'ok':''} ${r.need?'need':''}">
+<input type="checkbox" class="sck" data-sok="${i}" ${r.ok?'checked':''} title="샀으면 체크">
+<div class="sr1"><input class="sn" data-sf="n" data-si="${i}" value="${esc(r.n)}" placeholder="제품명"><select class="p${pi<0?0:pi}" data-sf="p" data-si="${i}">${PR.map(p=>`<option ${p===r.p?'selected':''}>${p}</option>`).join('')}</select><button type="button" class="sneed ${r.need?'on':''}" data-sneed="${i}" title="아직 확인할 것이 있으면 켜 두세요">❓ 확인 필요</button><button type="button" class="sdel" data-sdel="${i}" title="삭제">×</button></div>
+<div class="sr2"><label>📍<input class="sw" data-sf="w" data-si="${i}" value="${esc(r.w)}" placeholder="설치 위치"></label><label>수량<input class="sq" data-sf="q" data-si="${i}" value="${esc(r.q)}" inputmode="numeric" placeholder="1"></label><label>단가<input class="sa" data-sf="a" data-si="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="0">원</label><span class="ssum" data-ssum="${i}">${amt(r)?'= '+won(amt(r)):''}</span><label>🔗<input class="sl" data-sf="l" data-si="${i}" value="${esc(r.l)}" placeholder="구매 링크"></label>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">열기 ↗</a>`:''}</div>
+<textarea class="sm" data-sf="m" data-si="${i}" rows="1" placeholder="메모 (모델명, 확인할 점 등)">${esc(r.m)}</textarea>
+</div>`}).join('')||'<p class="sempty">아직 항목이 없습니다.</p>'}<button type="button" class="add" data-sadd="${c}">+ ${nm} 항목 추가</button></div>`}).join('')||'<p class="sempty">조건에 맞는 항목이 없습니다.</p>';
+  L.querySelectorAll('textarea').forEach(grow);kpi();
+}
+L.addEventListener('input',e=>{const d=e.target.dataset;if(d.si==null)return;const r=st.items[+d.si];
+  if(d.sf==='a'||d.sf==='q'){r[d.sf]=String(num(e.target.value)||'');const x=L.querySelector(`[data-ssum="${d.si}"]`);if(x)x.textContent=amt(r)?'= '+won(amt(r)):'';kpi();}
+  else{r[d.sf]=e.target.value;if(e.target.tagName==='TEXTAREA')grow(e.target);}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
+L.addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.sok!=null){st.items[+d.sok].ok=e.target.checked;save();setTimeout(render,250);return;}
+  if(d.sf==='p'||d.sf==='l'||d.sf==='a'){save();render();}});
+L.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.sneed!=null){const r=st.items[+d.sneed];r.need=!r.need;save();render();}
+  else if(d.sdel!=null){const i=+d.sdel;window.softDel(st.items,i,()=>{save();render();},st.items[i].n||'항목');}
+  else if(d.sadd){st.items.push(I(d.sadd,'','','','시공 전'));save();const f=flt;flt='all';render();flt=f;const ns=L.querySelectorAll('.sn');const last=[...ns].find(n=>+n.dataset.si===st.items.length-1);last?.focus();}});
+FL.addEventListener('click',e=>{const b=e.target.closest('[data-sflt]');if(!b)return;flt=b.dataset.sflt;render();});
+B.addEventListener('input',()=>{st.bud=num(B.value);kpi();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+B.addEventListener('change',()=>{B.value=cm(st.bud);save();});
+window.iotState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!o||!Array.isArray(o.items))return;st=o;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
+render();
+document.getElementById('sw').addEventListener('scroll',()=>{clearTimeout(L._g);L._g=setTimeout(()=>L.querySelectorAll('textarea').forEach(grow),120)});
+})();
+</script>
+<script>
 (()=>{if(window.VENDOR)return;const sw=document.getElementById('sw'),tabs=[...document.querySelectorAll('.tabs button')],dots=[...document.querySelectorAll('.dots i')];
  const go=i=>sw.scrollTo({left:i*sw.clientWidth,behavior:'smooth'});
- const mark=()=>{const i=Math.round(sw.scrollLeft/sw.clientWidth);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));try{localStorage.setItem('adelium-tab2',i)}catch(e){}};
+ const mark=()=>{const i=Math.round(sw.scrollLeft/sw.clientWidth);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i));try{localStorage.setItem('adelium-tab3',i)}catch(e){}};
  sw.addEventListener('scroll',()=>{clearTimeout(sw._t);sw._t=setTimeout(mark,60)});
  tabs.forEach((t,i)=>t.addEventListener('click',()=>go(i)));
  document.addEventListener('click',e=>{const g=e.target.closest('.go');if(g){e.preventDefault();go(+g.dataset.go)}});
  document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const cur=tabs.findIndex(t=>t.classList.contains('on'));if(e.key==='ArrowRight')go(Math.min(tabs.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
  window.addEventListener('resize',()=>{const i=tabs.findIndex(t=>t.classList.contains('on'));sw.scrollLeft=i*sw.clientWidth});
- let s=1;try{const v=localStorage.getItem('adelium-tab2');if(v!==null)s=+v||0;else{const o=localStorage.getItem('adelium-tab');if(o!==null)s=(+o||0)+1;}}catch(e){}sw.scrollLeft=s*sw.clientWidth;mark();
+ let s=2;try{const v3=localStorage.getItem('adelium-tab3'),v=localStorage.getItem('adelium-tab2');if(v3!==null)s=+v3||0;else if(v!==null){s=+v||0;if(s>=1)s++;}else{const o=localStorage.getItem('adelium-tab');if(o!==null)s=(+o||0)+2;}}catch(e){}sw.scrollLeft=s*sw.clientWidth;mark();
 })();
 </script>
 <script>
@@ -1252,12 +1379,13 @@ async function load(){
       const safe=(f,n)=>{try{f()}catch(err){console.warn(n+' 불러오기 문제',err)}};
       let reqCh=false;if(d.req)safe(()=>{reqCh=window.reqState.set(d.req)},'요구사항');
       if(d.memo)safe(()=>window.memoState.set(d.memo),'메모장');
+      if(d.iot)safe(()=>window.iotState.set(d.iot),'스마트홈');
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
       safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
       const st=window.mainState.get(),filled=st.fStart>0||st.flow.some(r=>!r.auto&&(Number(r.i)||Number(r.o)));
       if(!(d.main&&d.main.flow)&&filled){loaded=true;return save();}
-      if(!d.req||(!d.memo&&window.memoState&&window.memoState.get().length)){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
+      if(!d.req||!d.iot||(!d.memo&&window.memoState&&window.memoState.get().length)){loaded=true;return save();}   // 요구사항이 아직 서버에 없으면 이 기기 값을 올려 둠
       if(reqCh||vMissing){loaded=true;return save();}   // 새 구역(실외기실)을 한 번 추가했으면 서버에도 저장
       show('☁️ 마지막 저장 '+(d.updatedAt?hhmm(d.updatedAt.toDate()):'')+' · 바꾸면 자동 저장');
       loaded=true;dirty=false;
@@ -1276,6 +1404,7 @@ async function save(){
     show('💾 저장 중…');
     const o={main:window.mainState.get(),interior:window.interiorState.get(),req:window.reqState.get(),updatedAt:serverTimestamp()};
     if(window.memoState)o.memo=window.memoState.get();
+    if(window.iotState)o.iot=window.iotState.get();
     if(vkey)o.vkey=vkey;
     await setDoc(ref,o);
     dirty=false;show('☁️ 모든 기기에 저장됨 · '+hhmm(new Date()));

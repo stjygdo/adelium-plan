@@ -11,7 +11,7 @@ s = s[:a] + '<div class="swiper" id="sw">\n' + s[b:]
 s = re.sub(r'<div class="dots">.*?</div>\n', '', s, count=1)
 
 # 2) 자금·인테리어·부부 저장 코드 지우기 (요구사항 코드와 업체용 보기 코드만 남김)
-DROP = ['memoState', 'let store={};', 'renderMeet', "adelium-tab", "includes('연결 중')", '모든 기기 공유 저장']
+DROP = ['memoState', 'iotState', 'let store={};', 'renderMeet', "adelium-tab", "includes('연결 중')", '모든 기기 공유 저장']
 def keep(m):
     body = m.group(0)
     if any(k in body for k in DROP): return ''
