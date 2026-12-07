@@ -261,6 +261,7 @@ table.wtab{min-width:760px}
  .reqleft .reqsum{display:none}.reqleft .rbtn{padding:6px 10px;font-size:12px}
 }
 .mv2{display:flex;flex-direction:column;gap:3px}.mv2 .mv{width:24px;height:19px;font-size:9px;margin:0}
+.zdel{border:1px solid #f3d2c4;background:#fff;color:#c2573a;font:inherit;font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:8px;cursor:pointer;white-space:nowrap}.zdel:hover{background:#fff0ea}
 .zmv{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;margin-left:8px}.zmv .mv{width:22px;height:22px;margin:0 0 0 2px}
 .mfilter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .mfz{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
@@ -357,7 +358,7 @@ table.wtab{min-width:760px}
 .vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #r-notes,.vendor [data-show="r-notes"],.vendor #r-qs,.vendor [data-show="r-qs"],.vendor #reqLink,.vendor #reqCopy,.vendor #reqPrint,.vendor .reqbtns,.vendor #reqSum,.vendor .reqbar{display:none!important}
 .vload #reqRight,.vload #zChips,.vload #hsLayer,.vload #reqSum{visibility:hidden}
 /* 업체용은 보기 전용: 고치기 버튼·선택 상자·빈 사진·빈 메모 숨김 */
-.vendor .add,.vendor .del,.vendor .mv,.vendor .mv2,.vendor .zmv,.vendor .padd,.vendor .ph .x,.vendor #reqZoneAdd{display:none!important}
+.vendor .add,.vendor .del,.vendor .mv,.vendor .mv2,.vendor .zmv,.vendor .padd,.vendor .ph .x,.vendor .zdel,.vendor #reqZoneAdd{display:none!important}
 .vendor #p2 input,.vendor #p2 textarea,.vendor #p2 select{pointer-events:none;user-select:text;-webkit-user-select:text}
 .vendor #p2 select{appearance:none;-webkit-appearance:none;background-image:none}
 .vendor #p2 textarea:placeholder-shown,.vendor #p2 input:placeholder-shown{visibility:hidden}
@@ -1040,7 +1041,7 @@ function render(){
  if(st.zones.map(sortItems).some(Boolean))save();
  document.getElementById('reqInfo').innerHTML=INFO.map(([k,l])=>`<div><label>${l}</label><input type="text" data-ri="${k}" value="${esc(st.info[k])}" placeholder="${k==='budget'?'예: 6,000만 원':''}"></div>`).join('');
  document.getElementById('reqNav').innerHTML=`<a href="#r-home">우리 집</a><a href="#r-notes">📝 메모</a>`+st.zones.map((z,i)=>`<a href="#rz${i}">${z.icon} ${esc(z.name)}</a>`).join('');
- document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><span class="cnt" data-zc="${i}"></span></h2>
+ document.getElementById('reqZones').innerHTML=st.zones.map((z,i)=>`<section class="zone" id="rz${i}"><h2>${z.icon} <input type="text" data-zn="${i}" value="${esc(z.name)}" style="width:auto;max-width:60%;font-size:17px;font-weight:700;background:transparent;border-color:transparent;padding:2px 4px"><span class="zmv" title="구역 순서 (왼쪽 목록 순서)">구역 순서 <button class="mv" type="button" data-zmv="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button><button class="mv" type="button" data-zmv="${i}" data-dir="1" ${i===st.zones.length-1?'disabled':''}>▼</button></span><button type="button" class="zdel" data-zdel="${i}" title="이 구역 삭제">구역 삭제</button><span class="cnt" data-zc="${i}"></span></h2>
   ${z.items.map((r,j)=>`<div class="ritem"><span class="mv2"><button class="mv" type="button" data-imv="${i}:${j}" data-dir="-1" title="위로" ${j===0?'disabled':''}>▲</button><button class="mv" type="button" data-imv="${i}:${j}" data-dir="1" title="아래로" ${j===z.items.length-1?'disabled':''}>▼</button></span><select class="${pc(r.p)}" data-z="${i}" data-j="${j}" data-f="p">${PRI.map(([v])=>`<option ${v===r.p?'selected':''}>${v}</option>`).join('')}</select>
    <input type="text" data-z="${i}" data-j="${j}" data-f="t" value="${esc(r.t)}" placeholder="항목 (예: 조명)">
    <textarea data-z="${i}" data-j="${j}" data-f="d" placeholder="자세한 내용">${esc(r.d)}</textarea>
@@ -1144,6 +1145,7 @@ P2.addEventListener('keydown',e=>{if(e.target.id==='nText'&&e.key==='Enter'&&!e.
 P2.addEventListener('change',e=>{if(e.target.id==='nType')return;if(e.target.tagName==='SELECT'||e.target.dataset.qd!=null||e.target.dataset.nd!=null)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 P2.addEventListener('click',e=>{const d=e.target.dataset;
  if(d.imv){const[i,j]=d.imv.split(':').map(Number),k=j+(+d.dir),a=st.zones[i].items;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-imv="${i}:${k}"][data-dir="${d.dir}"]`)?.focus();return;}
+ if(d.zdel!=null){const i=+d.zdel,z=st.zones[i];softDel(st.zones,i,()=>{save();render();renderLeft();show(st.zones[Math.min(i,st.zones.length-1)]?'rz'+Math.min(i,st.zones.length-1):'r-home');},z.name);return;}
  if(d.zmv!=null){const i=+d.zmv,k=i+(+d.dir),a=st.zones;if(k<0||k>=a.length)return;[a[i],a[k]]=[a[k],a[i]];save();render();show('rz'+k);P2.querySelector(`[data-zmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.qmv!=null){const j=+d.qmv,k=j+(+d.dir),a=st.qs;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];save();render();P2.querySelector(`[data-qmv="${k}"][data-dir="${d.dir}"]`)?.focus();return;}
  if(d.radd!=null){const a=st.zones[+d.radd].items,k=a.filter(r=>r.p==='필수').length;a.splice(k,0,it('필수',''));save();render();P2.querySelectorAll(`#rz${d.radd} [data-f="t"]`)[k]?.focus();}
