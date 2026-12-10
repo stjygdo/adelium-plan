@@ -1065,6 +1065,9 @@ render();
 (()=>{if(window.VENDOR)return;
 const KEY='adelium-cv',L=document.getElementById('cvList'),S=document.getElementById('cvSum');
 let st=[];try{st=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
+// 예전에 쓴 계약 사항: 줄마다 앞에 '• ' 붙이기 (한 번만, bl 표시)
+const mig=a=>{let ch=false;a.forEach(r=>{if(r.bl)return;r.m=String(r.m||'').split('\n').map(l=>!l.trim()||/^\s*[•·\-]/.test(l)?l:'• '+l.trim()).join('\n');r.bl=1;ch=true;});return ch;};
+mig(st);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};window.cloudSchedule&&window.cloudSchedule();};
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const num=v=>Number(String(v??'').replace(/[^0-9]/g,''))||0;
@@ -1093,8 +1096,8 @@ L.addEventListener('beforeinput',e=>{const t=e.target;if(!isM(t)||(e.inputType!=
   t.value=v.slice(0,a)+'\n'+B+v.slice(b);const c=a+1+B.length;t.setSelectionRange(c,c);fire(t);});
 L.addEventListener('focusin',e=>{const t=e.target;if(isM(t)&&!t.value){t.value=B;t.setSelectionRange(2,2);}});
 L.addEventListener('focusout',e=>{const t=e.target;if(!isM(t))return;const v=t.value.replace(/\n• ?$/,'');if(v.trim()==='•'||v!==t.value){t.value=v.trim()==='•'?'':v;fire(t);}});
-document.getElementById('cvAdd').addEventListener('click',()=>{st.push({f:'',n:'',p:'',a:'',d:'',s:'',m:''});save();render();L.querySelector(`[data-ci="${st.length-1}"][data-cf="f"]`)?.focus();});
-window.cvState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
+document.getElementById('cvAdd').addEventListener('click',()=>{st.push({f:'',n:'',p:'',a:'',d:'',s:'',m:'',bl:1});save();render();L.querySelector(`[data-ci="${st.length-1}"][data-cf="f"]`)?.focus();});
+window.cvState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o;window.cvState.migrated=mig(st);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
 render();
 document.getElementById('sw').addEventListener('scroll',()=>{clearTimeout(L._g);L._g=setTimeout(()=>L.querySelectorAll('textarea').forEach(grow),120)});
 })();
@@ -1448,6 +1451,7 @@ async function load(){
       if(d.memo)safe(()=>window.memoState.set(d.memo),'메모장');
       if(d.iot)safe(()=>window.iotState.set(d.iot),'스마트홈');
       if(d.cv)safe(()=>window.cvState.set(d.cv),'계약 업체');
+      if(window.cvState&&window.cvState.migrated){window.cvState.migrated=false;loaded=true;return save();}   // 계약 사항에 점을 붙였으면 서버에도 저장
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
       safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
