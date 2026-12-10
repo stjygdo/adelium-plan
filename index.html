@@ -418,6 +418,25 @@ table.wtab{min-width:760px}
 .sempty{color:var(--muted);font-size:13px;padding:4px 2px}
 @media (max-width:640px){.sr1{flex-wrap:wrap}.sr1 .sn{flex:1 1 100%}.sr1 .sdel{margin-left:auto}.sr2{gap:0 10px}.sr2 label:has(.sw){flex:1 1 100%}.sr2 .sw{flex:1;width:auto}.sr2 input{padding:2px 5px}.sr2 .sq{width:36px}.sr2 .sa{width:84px}.sr2 label:has(.sl){flex:1 1 100%}.sr2 .sl{flex:1;width:auto}.sbud{width:100%;justify-content:flex-end}.scard{padding:9px 10px;gap:2px 8px}}
 @media (max-width:480px){.tabs{gap:2px;padding-left:4px;padding-right:4px}.tabs button{font-size:12.5px;padding:9px 1px;letter-spacing:-.3px}}
+/* 🤝 계약 업체 */
+.cvsec h2,.mh2{display:flex;align-items:baseline;gap:8px;font-size:17px;margin:0 0 10px}
+.cvsec h2 small{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--muted)}
+.cvc{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:8px 10px;margin-bottom:8px}
+.cvc input,.cvc textarea{font:inherit;border:1px solid transparent;background:transparent;border-radius:7px;padding:3px 6px;color:var(--ink);width:auto}
+.cvc input:hover,.cvc textarea:hover{border-color:#f0e2d6}
+.cvc input:focus,.cvc textarea:focus{background:#fff;border-color:var(--accent);outline:0}
+.cv1{display:flex;gap:6px;align-items:center}
+.cv1 .cvf{width:96px;font-size:12.5px;font-weight:700;color:#c2573a;background:#fff0ea;border-radius:999px;text-align:center}
+.cv1 .cvn{flex:1;min-width:0;font-size:16px;font-weight:700}
+.cv1 button{border:0;background:none;color:#b8aea6;font-size:17px;cursor:pointer;padding:0 4px}
+.cv2{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;font-size:13px;color:var(--muted)}
+.cv2 label{display:flex;align-items:center;gap:2px}
+.cv2 input{font-size:14px}
+.cv2 .cvp{width:130px}.cv2 .cva{width:110px;text-align:right}.cv2 .cvd{width:100px}.cv2 .cvs{width:170px}
+.cv2 a{color:var(--accent);text-decoration:none;font-weight:600}
+.cvm{margin-top:6px;background:#fff8ee;border:1px solid #f6e3cf;border-radius:10px;padding:6px 8px}.cvm b{display:block;font-size:12.5px;color:#a15c2e;margin:0 0 2px 4px}
+.cvc .cvm textarea{width:100%;resize:none;font-size:14.5px;line-height:1.55;color:var(--ink);min-height:70px}
+@media (max-width:640px){.cv2 label:has(.cvs){flex:1 1 100%}.cv2 .cvs{flex:1}.cv2 .cvp{width:175px}}
 </style>
 </head>
 <body>
@@ -429,7 +448,13 @@ table.wtab{min-width:760px}
 <p>생각나는 대로 적어 두세요 · 자동 저장되고 아내 휴대폰에도 똑같이 보입니다</p>
 </header>
 <main>
+<section class="cvsec">
+<h2>🤝 계약한 업체 <small id="cvSum"></small></h2>
+<div id="cvList"></div>
+<button type="button" class="add" id="cvAdd">+ 계약 업체 추가</button>
+</section>
 <section>
+<h2 class="mh2">📝 메모</h2>
 <div class="madd"><textarea id="mNew" rows="2" placeholder="떠오르는 생각을 적고 Enter (줄바꿈은 Shift+Enter)"></textarea><button type="button" class="rbtn" id="mAdd">추가</button></div>
 <div class="mtools"><input type="text" id="mFind" placeholder="🔍 메모 찾기"><span id="mInfo"></span></div>
 <div id="memoList"></div>
@@ -1033,6 +1058,34 @@ render();
 })();
 </script>
 <script>
+// ===== 🤝 계약한 업체 (cvState): 메모장 위쪽 =====
+(()=>{if(window.VENDOR)return;
+const KEY='adelium-cv',L=document.getElementById('cvList'),S=document.getElementById('cvSum');
+let st=[];try{st=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){};window.cloudSchedule&&window.cloudSchedule();};
+const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const num=v=>Number(String(v??'').replace(/[^0-9]/g,''))||0;
+const cm=v=>{const n=num(v);return n?n.toLocaleString('ko-KR'):''};
+const grow=t=>{if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(70,t.scrollHeight+2)+'px'};
+const tel=p=>{const d=String(p||'').match(/0\d{1,2}-?\d{3,4}-?\d{4}|1\d{3}-?\d{4}/);return d?d[0].replace(/-/g,''):''};
+function sum(){const t=st.reduce((a,r)=>a+num(r.a),0);S.textContent=st.length?`${st.length}곳${t?' · 계약 합계 '+t.toLocaleString('ko-KR')+'원':''}`:'';}
+function render(){
+  L.innerHTML=st.map((r,i)=>{const t=tel(r.p);return `<div class="cvc">
+<div class="cv1"><input class="cvf" data-cf="f" data-ci="${i}" value="${esc(r.f)}" placeholder="분야"><input class="cvn" data-cf="n" data-ci="${i}" value="${esc(r.n)}" placeholder="업체명"><button type="button" data-cdel="${i}" title="삭제">×</button></div>
+<div class="cv2"><label>📞<input class="cvp" data-cf="p" data-ci="${i}" value="${esc(r.p)}" placeholder="담당자·연락처"></label>${t?`<a href="tel:${t}">전화</a>`:''}<label>💰<input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액">원</label><label>📅<input class="cvd" data-cf="d" data-ci="${i}" value="${esc(r.d)}" placeholder="계약일"></label><label>🛠️<input class="cvs" data-cf="s" data-ci="${i}" value="${esc(r.s)}" placeholder="공사·설치 일정"></label></div>
+<div class="cvm"><b>📄 계약 사항</b><textarea data-cf="m" data-ci="${i}" rows="3" placeholder="계약금·중도금·잔금 날짜와 금액, 포함·제외 공사, A/S 기간, 특약, 추가 비용 등">${esc(r.m)}</textarea></div></div>`}).join('')||'<p class="mempty" style="padding:6px 0">계약한 업체가 생기면 아래 버튼으로 추가하세요.</p>';
+  L.querySelectorAll('textarea').forEach(grow);sum();
+}
+L.addEventListener('input',e=>{const d=e.target.dataset;if(d.ci==null)return;const r=st[+d.ci];r[d.cf]=d.cf==='a'?String(num(e.target.value)||''):e.target.value;if(e.target.tagName==='TEXTAREA')grow(e.target);if(d.cf==='a')sum();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
+L.addEventListener('change',e=>{const d=e.target.dataset;if(d.cf==='a'||d.cf==='p'){save();setTimeout(render,0);}});
+L.addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const i=+b.dataset.cdel;window.softDel(st,i,()=>{save();render();},st[i].n||'업체');});
+document.getElementById('cvAdd').addEventListener('click',()=>{st.push({f:'',n:'',p:'',a:'',d:'',s:'',m:''});save();render();L.querySelector(`[data-ci="${st.length-1}"][data-cf="f"]`)?.focus();});
+window.cvState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
+render();
+document.getElementById('sw').addEventListener('scroll',()=>{clearTimeout(L._g);L._g=setTimeout(()=>L.querySelectorAll('textarea').forEach(grow),120)});
+})();
+</script>
+<script>
 // ===== 📡 스마트홈 구축 (iotState): 분류별 구매 목록 =====
 (()=>{if(window.VENDOR)return;
 const KEY='adelium-iot',L=document.getElementById('sList'),K=document.getElementById('sKpi'),FL=document.getElementById('sFlt'),B=document.getElementById('sBud');
@@ -1096,7 +1149,7 @@ L.addEventListener('input',e=>{const d=e.target.dataset;if(d.si==null)return;con
   try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
 L.addEventListener('change',e=>{const d=e.target.dataset;
   if(d.sok!=null){st.items[+d.sok].ok=e.target.checked;save();setTimeout(render,250);return;}
-  if(d.sf==='p'||d.sf==='l'||d.sf==='a'){save();render();}});
+  if(d.sf==='p'||d.sf==='l'||d.sf==='a'){save();setTimeout(render,0);}});
 L.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.sneed!=null){const r=st.items[+d.sneed];r.need=!r.need;save();render();}
   else if(d.sdel!=null){const i=+d.sdel;window.softDel(st.items,i,()=>{save();render();},st.items[i].n||'항목');}
@@ -1380,6 +1433,7 @@ async function load(){
       let reqCh=false;if(d.req)safe(()=>{reqCh=window.reqState.set(d.req)},'요구사항');
       if(d.memo)safe(()=>window.memoState.set(d.memo),'메모장');
       if(d.iot)safe(()=>window.iotState.set(d.iot),'스마트홈');
+      if(d.cv)safe(()=>window.cvState.set(d.cv),'계약 업체');
       safe(()=>window.interiorState.set(d.interior),'인테리어');   // 인테리어 먼저 (합계가 자금 계획 칸에 반영됨)
       safe(()=>window.mainState.set(d.main),'자금 계획');
       if(window.mainState.migrated){loaded=true;return save();}   // 계약금 변경을 한 번 반영했으면 서버에도 저장
@@ -1405,6 +1459,7 @@ async function save(){
     const o={main:window.mainState.get(),interior:window.interiorState.get(),req:window.reqState.get(),updatedAt:serverTimestamp()};
     if(window.memoState)o.memo=window.memoState.get();
     if(window.iotState)o.iot=window.iotState.get();
+    if(window.cvState)o.cv=window.cvState.get();
     if(vkey)o.vkey=vkey;
     await setDoc(ref,o);
     dirty=false;show('☁️ 모든 기기에 저장됨 · '+hhmm(new Date()));
