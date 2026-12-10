@@ -433,7 +433,7 @@ table.wtab{min-width:760px}
 .cv2{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;font-size:13px;color:var(--muted)}
 .cv2 label{display:flex;align-items:center;gap:2px}
 .cv2 input{font-size:14px}
-.cv2 .cvp{width:130px}.cv2 .cva{width:110px;text-align:right}.cv2 .cvd{width:100px}.cv2 .cvs{width:170px}
+.cv2 .cvp{width:130px}.cv2 .cva{width:110px;text-align:right}.cv2 .cvd{width:140px;cursor:pointer;color:var(--ink)}.cv2 .cvd::-webkit-calendar-picker-indicator{cursor:pointer}.cv2 .cvs{width:170px}
 .cv2 a{color:var(--accent);text-decoration:none;font-weight:600}
 .cvm{margin-top:6px;background:#fff8ee;border:1px solid #f6e3cf;border-radius:10px;padding:6px 8px}.cvm b{display:block;font-size:12.5px;color:#a15c2e;margin:0 0 2px 4px}
 .cvc .cvm textarea{width:100%;resize:none;font-size:14.5px;line-height:1.55;color:var(--ink);min-height:70px}
@@ -1068,17 +1068,19 @@ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"
 const num=v=>Number(String(v??'').replace(/[^0-9]/g,''))||0;
 const cm=v=>{const n=num(v);return n?n.toLocaleString('ko-KR'):''};
 const grow=t=>{if(!t.offsetParent)return;t.style.height='0px';t.style.height=Math.max(70,t.scrollHeight+2)+'px'};
+const iso=v=>{v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=v.match(/^(?:(\d{4})[\/.-])?(\d{1,2})[\/.-](\d{1,2})$/);return m?`${m[1]||new Date().getFullYear()}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
 const tel=p=>{const d=String(p||'').match(/0\d{1,2}-?\d{3,4}-?\d{4}|1\d{3}-?\d{4}/);return d?d[0].replace(/-/g,''):''};
 function sum(){const t=st.reduce((a,r)=>a+num(r.a),0);S.textContent=st.length?`${st.length}곳${t?' · 계약 합계 '+t.toLocaleString('ko-KR')+'원':''}`:'';}
 function render(){
   L.innerHTML=st.map((r,i)=>{const t=tel(r.p);return `<div class="cvc">
 <div class="cv1"><input class="cvf" data-cf="f" data-ci="${i}" value="${esc(r.f)}" placeholder="분야"><input class="cvn" data-cf="n" data-ci="${i}" value="${esc(r.n)}" placeholder="업체명"><span class="cvmv"><button type="button" data-cmv="${i}" data-dir="-1" title="위로" ${i?'':'disabled'}>▲</button><button type="button" data-cmv="${i}" data-dir="1" title="아래로" ${i<st.length-1?'':'disabled'}>▼</button></span><button type="button" data-cdel="${i}" title="삭제">×</button></div>
-<div class="cv2"><label>📞<input class="cvp" data-cf="p" data-ci="${i}" value="${esc(r.p)}" placeholder="담당자·연락처"></label>${t?`<a href="tel:${t}">전화</a>`:''}<label>💰<input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액">원</label><label>📅<input class="cvd" data-cf="d" data-ci="${i}" value="${esc(r.d)}" placeholder="계약일"></label><label>🛠️<input class="cvs" data-cf="s" data-ci="${i}" value="${esc(r.s)}" placeholder="공사·설치 일정"></label></div>
+<div class="cv2"><label>📞<input class="cvp" data-cf="p" data-ci="${i}" value="${esc(r.p)}" placeholder="담당자·연락처"></label>${t?`<a href="tel:${t}">전화</a>`:''}<label>💰<input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액">원</label><label title="계약일">📅<input type="date" class="cvd" data-cf="d" data-ci="${i}" value="${esc(iso(r.d))}"></label><label>🛠️<input class="cvs" data-cf="s" data-ci="${i}" value="${esc(r.s)}" placeholder="공사·설치 일정"></label></div>
 <div class="cvm"><b>📄 계약 사항</b><textarea data-cf="m" data-ci="${i}" rows="3" placeholder="계약금·중도금·잔금 날짜와 금액, 포함·제외 공사, A/S 기간, 특약, 추가 비용 등">${esc(r.m)}</textarea></div></div>`}).join('')||'<p class="mempty" style="padding:6px 0">계약한 업체가 생기면 아래 버튼으로 추가하세요.</p>';
   L.querySelectorAll('textarea').forEach(grow);sum();
 }
 L.addEventListener('input',e=>{const d=e.target.dataset;if(d.ci==null)return;const r=st[+d.ci];r[d.cf]=d.cf==='a'?String(num(e.target.value)||''):e.target.value;if(e.target.tagName==='TEXTAREA')grow(e.target);if(d.cf==='a')sum();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
-L.addEventListener('change',e=>{const d=e.target.dataset;if(d.cf==='a'||d.cf==='p'){save();setTimeout(render,0);}});
+L.addEventListener('click',e=>{const t=e.target.closest('.cvd');if(t&&t.showPicker)try{t.showPicker()}catch(err){}});
+L.addEventListener('change',e=>{const d=e.target.dataset;if(d.cf==='d'){st[+d.ci].d=e.target.value;save();return;}if(d.cf==='a'||d.cf==='p'){save();setTimeout(render,0);}});
 L.addEventListener('click',e=>{const m=e.target.closest('[data-cmv]');if(m){const k=+m.dataset.cmv,j=k+(+m.dataset.dir);if(j<0||j>=st.length)return;[st[k],st[j]]=[st[j],st[k]];save();render();L.querySelector(`[data-cmv="${j}"][data-dir="${m.dataset.dir}"]`)?.focus();return;}const b=e.target.closest('[data-cdel]');if(!b)return;const i=+b.dataset.cdel;window.softDel(st,i,()=>{save();render();},st[i].n||'업체');});
 document.getElementById('cvAdd').addEventListener('click',()=>{st.push({f:'',n:'',p:'',a:'',d:'',s:'',m:''});save();render();L.querySelector(`[data-ci="${st.length-1}"][data-cf="f"]`)?.focus();});
 window.cvState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
