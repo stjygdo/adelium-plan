@@ -428,6 +428,8 @@ table.wtab{min-width:760px}
 .cv1{display:flex;gap:6px;align-items:center}
 .cv1 .cvf{width:96px;font-size:12.5px;font-weight:700;color:#c2573a;background:#fff0ea;border-radius:999px;text-align:center}
 .cv1 .cvn{flex:1;min-width:0;font-size:16px;font-weight:700}
+.cv1 .cva{width:120px;text-align:right;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}.cv1 .cvw{font-size:13px;color:var(--muted);margin-left:-4px}
+@media (max-width:480px){.cvc{padding:7px 6px}.cv1{gap:2px}.cv1 input{padding:3px 3px}.cv1 .cvf{width:58px;font-size:11.5px}.cv1 .cvn{font-size:15px}.cv1 .cva{width:96px;font-size:13.5px}.cv1 .cvmv button{padding:1px 4px;font-size:10px}.cv1>button{font-size:15px;padding:0 2px}}
 .cv1 button{border:0;background:none;color:#b8aea6;font-size:17px;cursor:pointer;padding:0 4px}
 .cvmv{display:flex;gap:2px}.cv1 .cvmv button{font-size:12px;color:#9a8f86;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px 7px}.cv1 .cvmv button:disabled{opacity:.3;cursor:default}
 .cv2{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;font-size:13px;color:var(--muted)}
@@ -1072,9 +1074,8 @@ const iso=v=>{v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;c
 const tel=p=>{const d=String(p||'').match(/0\d{1,2}-?\d{3,4}-?\d{4}|1\d{3}-?\d{4}/);return d?d[0].replace(/-/g,''):''};
 function sum(){const t=st.reduce((a,r)=>a+num(r.a),0);S.textContent=st.length?`${st.length}곳${t?' · 계약 합계 '+t.toLocaleString('ko-KR')+'원':''}`:'';}
 function render(){
-  L.innerHTML=st.map((r,i)=>{const t=tel(r.p);return `<div class="cvc">
-<div class="cv1"><input class="cvf" data-cf="f" data-ci="${i}" value="${esc(r.f)}" placeholder="분야"><input class="cvn" data-cf="n" data-ci="${i}" value="${esc(r.n)}" placeholder="업체명"><span class="cvmv"><button type="button" data-cmv="${i}" data-dir="-1" title="위로" ${i?'':'disabled'}>▲</button><button type="button" data-cmv="${i}" data-dir="1" title="아래로" ${i<st.length-1?'':'disabled'}>▼</button></span><button type="button" data-cdel="${i}" title="삭제">×</button></div>
-<div class="cv2"><label>📞<input class="cvp" data-cf="p" data-ci="${i}" value="${esc(r.p)}" placeholder="담당자·연락처"></label>${t?`<a href="tel:${t}">전화</a>`:''}<label>💰<input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액">원</label><label title="계약일">📅<input type="date" class="cvd" data-cf="d" data-ci="${i}" value="${esc(iso(r.d))}"></label><label>🛠️<input class="cvs" data-cf="s" data-ci="${i}" value="${esc(r.s)}" placeholder="공사·설치 일정"></label></div>
+  L.innerHTML=st.map((r,i)=>{return `<div class="cvc">
+<div class="cv1"><input class="cvf" data-cf="f" data-ci="${i}" value="${esc(r.f)}" placeholder="분야"><input class="cvn" data-cf="n" data-ci="${i}" value="${esc(r.n)}" placeholder="업체명"><input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액"><span class="cvw">원</span><span class="cvmv"><button type="button" data-cmv="${i}" data-dir="-1" title="위로" ${i?'':'disabled'}>▲</button><button type="button" data-cmv="${i}" data-dir="1" title="아래로" ${i<st.length-1?'':'disabled'}>▼</button></span><button type="button" data-cdel="${i}" title="삭제">×</button></div>
 <div class="cvm"><b>📄 계약 사항</b><textarea data-cf="m" data-ci="${i}" rows="3" placeholder="계약금·중도금·잔금 날짜와 금액, 포함·제외 공사, A/S 기간, 특약, 추가 비용 등">${esc(r.m)}</textarea></div></div>`}).join('')||'<p class="mempty" style="padding:6px 0">계약한 업체가 생기면 아래 버튼으로 추가하세요.</p>';
   L.querySelectorAll('textarea').forEach(grow);sum();
 }
