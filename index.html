@@ -1083,6 +1083,16 @@ L.addEventListener('input',e=>{const d=e.target.dataset;if(d.ci==null)return;con
 L.addEventListener('click',e=>{const t=e.target.closest('.cvd');if(t&&t.showPicker)try{t.showPicker()}catch(err){}});
 L.addEventListener('change',e=>{const d=e.target.dataset;if(d.cf==='d'){st[+d.ci].d=e.target.value;save();return;}if(d.cf==='a'||d.cf==='p'){save();setTimeout(render,0);}});
 L.addEventListener('click',e=>{const m=e.target.closest('[data-cmv]');if(m){const k=+m.dataset.cmv,j=k+(+m.dataset.dir);if(j<0||j>=st.length)return;[st[k],st[j]]=[st[j],st[k]];save();render();L.querySelector(`[data-cmv="${j}"][data-dir="${m.dataset.dir}"]`)?.focus();return;}const b=e.target.closest('[data-cdel]');if(!b)return;const i=+b.dataset.cdel;window.softDel(st,i,()=>{save();render();},st[i].n||'업체');});
+// 계약 사항: Enter → 새 줄을 '• '로 시작 (빈 '• ' 줄에서 Enter면 점을 지움)
+const B='• ',isM=t=>t&&t.dataset&&t.dataset.cf==='m';
+const fire=t=>t.dispatchEvent(new Event('input',{bubbles:true}));
+L.addEventListener('beforeinput',e=>{const t=e.target;if(!isM(t)||(e.inputType!=='insertLineBreak'&&e.inputType!=='insertParagraph'))return;
+  e.preventDefault();let v=t.value,a=t.selectionStart,b=t.selectionEnd;const ls=v.lastIndexOf('\n',a-1)+1;
+  if(v.slice(ls,a)===B&&a===b&&(v[a]===undefined||v[a]==='\n')){t.value=v.slice(0,ls)+v.slice(a);t.setSelectionRange(ls,ls);fire(t);return;}
+  if(!v.slice(ls).startsWith(B)&&v.slice(ls,a).trim()){v=v.slice(0,ls)+B+v.slice(ls);a+=2;b+=2;}
+  t.value=v.slice(0,a)+'\n'+B+v.slice(b);const c=a+1+B.length;t.setSelectionRange(c,c);fire(t);});
+L.addEventListener('focusin',e=>{const t=e.target;if(isM(t)&&!t.value){t.value=B;t.setSelectionRange(2,2);}});
+L.addEventListener('focusout',e=>{const t=e.target;if(!isM(t))return;const v=t.value.replace(/\n• ?$/,'');if(v.trim()==='•'||v!==t.value){t.value=v.trim()==='•'?'':v;fire(t);}});
 document.getElementById('cvAdd').addEventListener('click',()=>{st.push({f:'',n:'',p:'',a:'',d:'',s:'',m:''});save();render();L.querySelector(`[data-ci="${st.length-1}"][data-cf="f"]`)?.focus();});
 window.cvState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
 render();
