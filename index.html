@@ -353,6 +353,7 @@ table.wtab{min-width:760px}
 .mcard .mb button[data-mpin]{filter:grayscale(1);opacity:.35}.mcard .mb button.on{filter:none;opacity:1}
 .mempty{color:var(--muted);font-size:14px;text-align:center;padding:24px 0}
 @media (max-width:640px){.madd{grid-template-columns:1fr}.madd .rbtn{height:42px}}
+.madd.one{grid-template-columns:1fr}
 #reqPrintView{display:none}
 /* ----- 업체용 화면: 집 정보·실측·링크 버튼만 숨김, 나머지는 부부용과 똑같이 고칠 수 있음 ----- */
 .vendor .tabs,.vendor .dots,.vendor #p0,.vendor #p1,.vendor #r-meas,.vendor [data-show="r-meas"],.vendor #r-home,.vendor [data-show="r-home"],.vendor #r-notes,.vendor [data-show="r-notes"],.vendor #r-qs,.vendor [data-show="r-qs"],.vendor #reqLink,.vendor #reqCopy,.vendor #reqPrint,.vendor .reqbtns,.vendor #reqSum,.vendor .reqbar{display:none!important}
@@ -458,7 +459,7 @@ table.wtab{min-width:760px}
 </section>
 <section>
 <h2 class="mh2">📝 메모</h2>
-<div class="madd"><textarea id="mNew" rows="2" placeholder="떠오르는 생각을 적고 Enter (줄바꿈은 Shift+Enter)"></textarea><button type="button" class="rbtn" id="mAdd">추가</button></div>
+<div class="madd one"><textarea id="mNew" rows="2" placeholder="떠오르는 생각을 적으면 바로 저장됩니다 (Enter: 다음 메모 · Shift+Enter: 줄바꿈)"></textarea></div>
 <div class="mtools"><input type="text" id="mFind" placeholder="🔍 메모 찾기"><span id="mInfo"></span></div>
 <div id="memoList"></div>
 </section>
@@ -1042,13 +1043,19 @@ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fd=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const grow=t=>{t.style.height='0px';t.style.height=Math.max(28,t.scrollHeight+2)+'px'};
 function render(){
-  const q=F.value.trim();const idx=st.map((m,i)=>i).filter(i=>!q||st[i].x.includes(q)).sort((a,b)=>(!!st[a].ok-!!st[b].ok)||(!!st[b].pin-!!st[a].pin)||(st[b].at-st[a].at));
+  const q=F.value.trim();const idx=st.map((m,i)=>i).filter(i=>i!==dr&&(!q||st[i].x.includes(q))).sort((a,b)=>(!!st[a].ok-!!st[b].ok)||(!!st[b].pin-!!st[a].pin)||(st[b].at-st[a].at));
   L.innerHTML=idx.map(i=>{const m=st[i];return `<div class="mcard ${m.pin?'pin':''} ${m.ok?'ok':''}"><input type="checkbox" class="mck" data-mok="${i}" ${m.ok?'checked':''} title="완료"><textarea data-mx="${i}" rows="1">${esc(m.x)}</textarea><span class="mb"><button type="button" data-mpin="${i}" class="${m.pin?'on':''}" title="맨 위에 고정">📌</button><button type="button" data-mdel="${i}" title="삭제">×</button></span></div>`}).join('')||`<p class="mempty">${q?'찾는 메모가 없습니다.':'아직 메모가 없습니다. 위 칸에 적어 보세요.'}</p>`;
   L.querySelectorAll('textarea').forEach(grow);
-  const dn=st.filter(m=>m.ok).length;document.getElementById('mInfo').textContent=st.length?`메모 ${st.length}개${dn?` · 완료 ${dn}`:''}`:'';
+  const dn=st.filter(m=>m.ok).length,tot=st.length-(dr>=0?1:0);document.getElementById('mInfo').textContent=tot?`메모 ${tot}개${dn?` · 완료 ${dn}`:''}`:'';
 }
-function add(){const x=N.value.trim();if(!x)return;const t=Date.now();st.push({x,at:t,ed:t,pin:false});N.value='';save();render();N.focus();}
-document.getElementById('mAdd').addEventListener('click',add);
+// 쓰는 즉시 저장: 입력 칸의 글이 곧 새 메모(dr). Enter나 칸을 벗어나면 목록으로 내려감
+let dr=-1;
+N.addEventListener('input',()=>{const x=N.value,t=Date.now();
+  if(!x.trim()){if(dr>=0){st.splice(dr,1);dr=-1;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}return;}
+  if(dr<0||!st[dr]){st.push({x,at:t,ed:t,pin:false});dr=st.length-1;}else{st[dr].x=x;st[dr].ed=t;}
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+function add(){if(dr<0||!st[dr]){N.value='';dr=-1;return;}st[dr].x=st[dr].x.trim();dr=-1;N.value='';save();render();}
+N.addEventListener('blur',()=>{if(dr>=0)add();});
 N.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}});
 F.addEventListener('input',render);
 L.addEventListener('input',e=>{const d=e.target.dataset;if(d.mx==null)return;const m=st[+d.mx];m.x=e.target.value;m.ed=Date.now();grow(e.target);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
@@ -1056,7 +1063,7 @@ L.addEventListener('change',e=>{const d=e.target.dataset;if(d.mok==null)return;s
 L.addEventListener('click',e=>{const d=e.target.dataset;
   if(d.mpin!=null){st[+d.mpin].pin=!st[+d.mpin].pin;save();render();}
   else if(d.mdel!=null){const i=+d.mdel;window.softDel(st,i,()=>{save();render();},st[i].x);}});
-window.memoState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;st=o.filter(m=>m&&typeof m.x==='string');try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
+window.memoState={get:()=>JSON.parse(JSON.stringify(st)),set:o=>{if(!Array.isArray(o))return;if(dr>=0)return;st=o.filter(m=>m&&typeof m.x==='string');try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}if(!L.contains(document.activeElement))render();}};
 render();
 })();
 </script>
