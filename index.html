@@ -453,9 +453,9 @@ table.wtab{min-width:760px}
 </header>
 <main>
 <section class="cvsec">
-<h2>🤝 계약한 업체 <small id="cvSum"></small></h2>
+<h2>🤝 함께하는 업체 <small id="cvSum"></small></h2>
 <div id="cvList"></div>
-<button type="button" class="add" id="cvAdd">+ 계약 업체 추가</button>
+<button type="button" class="add" id="cvAdd">+ 함께하는 업체 추가</button>
 </section>
 <section>
 <h2 class="mh2">📝 메모</h2>
@@ -1068,7 +1068,7 @@ render();
 })();
 </script>
 <script>
-// ===== 🤝 계약한 업체 (cvState): 메모장 위쪽 =====
+// ===== 🤝 함께하는 업체 (cvState): 메모장 위쪽 =====
 (()=>{if(window.VENDOR)return;
 const KEY='adelium-cv',L=document.getElementById('cvList'),S=document.getElementById('cvSum');
 let st=[];try{st=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){}
@@ -1086,7 +1086,7 @@ function sum(){const t=st.reduce((a,r)=>a+num(r.a),0);S.textContent=st.length?`$
 function render(){
   L.innerHTML=st.map((r,i)=>{return `<div class="cvc">
 <div class="cv1"><input class="cvf" data-cf="f" data-ci="${i}" value="${esc(r.f)}" placeholder="분야"><input class="cvn" data-cf="n" data-ci="${i}" value="${esc(r.n)}" placeholder="업체명"><input class="cva" data-cf="a" data-ci="${i}" value="${cm(r.a)}" inputmode="numeric" placeholder="계약 금액"><span class="cvw">원</span><span class="cvmv"><button type="button" data-cmv="${i}" data-dir="-1" title="위로" ${i?'':'disabled'}>▲</button><button type="button" data-cmv="${i}" data-dir="1" title="아래로" ${i<st.length-1?'':'disabled'}>▼</button></span><button type="button" data-cdel="${i}" title="삭제">×</button></div>
-<div class="cvm"><b>📄 계약 사항</b><textarea data-cf="m" data-ci="${i}" rows="3" placeholder="계약금·중도금·잔금 날짜와 금액, 포함·제외 공사, A/S 기간, 특약, 추가 비용 등">${esc(r.m)}</textarea></div></div>`}).join('')||'<p class="mempty" style="padding:6px 0">계약한 업체가 생기면 아래 버튼으로 추가하세요.</p>';
+<div class="cvm"><b>📄 계약 사항</b><textarea data-cf="m" data-ci="${i}" rows="3" placeholder="계약금·중도금·잔금 날짜와 금액, 포함·제외 공사, A/S 기간, 특약, 추가 비용 등">${esc(r.m)}</textarea></div></div>`}).join('')||'<p class="mempty" style="padding:6px 0">함께하는 업체가 생기면 아래 버튼으로 추가하세요.</p>';
   L.querySelectorAll('textarea').forEach(grow);sum();
 }
 L.addEventListener('input',e=>{const d=e.target.dataset;if(d.ci==null)return;const r=st[+d.ci];r[d.cf]=d.cf==='a'?String(num(e.target.value)||''):e.target.value;if(e.target.tagName==='TEXTAREA')grow(e.target);if(d.cf==='a')sum();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}});
